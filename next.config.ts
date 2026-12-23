@@ -9,9 +9,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   // globalNotFound: src/app/global-not-found.tsx -> out/404.html (no top-level root layout).
   // NIFKIT_BUILD_CPUS sets how many workers generate the ~38k static pages (memory bound: about 2-3 GB each).
+  // webpackBuildWorker: compile in separate processes so their memory is freed; Next turns it off by default when webpack() is customised.
   experimental: {
     globalNotFound: true,
-    ...(process.env.NIFKIT_BUILD_CPUS ? { cpus: Number(process.env.NIFKIT_BUILD_CPUS), webpackMemoryOptimizations: true } : {}),
+    ...(process.env.NIFKIT_BUILD_CPUS ? { cpus: Number(process.env.NIFKIT_BUILD_CPUS), webpackMemoryOptimizations: true, webpackBuildWorker: true } : {}),
   },
   webpack(cfg, { isServer, webpack }) {
     if (!isServer) {
