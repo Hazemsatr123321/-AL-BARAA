@@ -1,0 +1,77 @@
+{
+  "clients-register": {
+    "name": "Clients Register",
+    "desc": "A register of clients with phones, governorates, addresses and notes, with search, export and backup. Your data stays in your browser.",
+    "t": {}
+  },
+  "suppliers-register": {
+    "name": "Suppliers Register",
+    "desc": "A register of suppliers, contacts and the items they supply, with search, export and backup.",
+    "t": {}
+  },
+  "services-register": {
+    "name": "Services & Prices",
+    "desc": "Your office services with prices and units in Iraqi dinars, with a printable price list.",
+    "t": {}
+  },
+  "daily-expenses": {
+    "name": "Daily Expenses",
+    "desc": "Record expenses by category and payment method, total them daily and monthly, and export reports.",
+    "t": {}
+  },
+  "daily-income": {
+    "name": "Daily Income",
+    "desc": "Record income by source, client and method, total it daily and monthly, and export reports.",
+    "t": {}
+  },
+  "debts-register": {
+    "name": "Debts Register",
+    "desc": "Record debts owed to you and by you with paid and remaining amounts, due dates and overdue alerts.",
+    "t": {}
+  },
+  "payments-register": {
+    "name": "Payments Register",
+    "desc": "A register of money received and paid, with method and cheque or transfer number, totals and reports.",
+    "t": {}
+  },
+  "appointments-register": {
+    "name": "Appointments",
+    "desc": "Record appointments with date, time, name and status, with an alert for today's.",
+    "t": {}
+  },
+  "daily-tasks": {
+    "name": "Daily Tasks",
+    "desc": "A register of the office's daily tasks, assignees, priorities and status.",
+    "t": {}
+  },
+  "staff-attendance": {
+    "name": "Staff Attendance",
+    "desc": "Record staff check-in, check-out and status with working hours calculated. An organising aid, not an official payroll system.",
+    "t": {}
+  },
+  "leave-register": {
+    "name": "Leave Register",
+    "desc": "Record staff leave by type, dates and status, with the number of days calculated.",
+    "t": {}
+  },
+  "orders-tracker": {
+    "name": "Orders Follow-up",
+    "desc": "Follow client orders with number, due date, status, amount and balance, with overdue alerts.",
+    "t": {}
+  },
+  "work-in-progress": {
+    "name": "Work in Progress",
+    "desc": "The list of work under way, from the same orders register (update status here or in Orders Follow-up).",
+    "t": {}
+  },
+  "work-completed": {
+    "name": "Completed Work",
+    "desc": "The list of completed and delivered work, from the same orders register.",
+    "t": {}
+  },
+  "office-reports": {
+    "name": "Office Reports",
+    "desc": "A daily or monthly report from the income, expenses, orders and debts registers kept in your browser, with PDF and print.",
+    "t": {}
+  }
+}

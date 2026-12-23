@@ -1,0 +1,51 @@
+# Netlify settings for AL-BARAA (Next.js static export -> the "out" folder).
+# Two ways to deploy are documented in docs/DEPLOY-AR.md:
+#   A) GitHub Actions builds the site and uploads "out" to Netlify (recommended: 16 GB build machine).
+#   B) Netlify builds it itself with this file (works only if Netlify's build machine has enough memory/time for ~4,000 pages).
+[build]
+  command = "pnpm install --no-frozen-lockfile && node scripts/prune-locales.mjs && pnpm build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NETLIFY_USE_PNPM = "true"
+  NEXT_TELEMETRY_DISABLED = "1"
+  NODE_OPTIONS = "--max-old-space-size=6144"
+  NIFKIT_BUILD_CPUS = "2"
+  ALBARAA_SKIP_TYPECHECK = "1"   # CI runs tsc separately; Netlify's machine cannot hold Next's second whole-project type check
+
+[[headers]]
+  for = "/ads.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(self), geolocation=()"
+
+# Unknown addresses show the site's own 404 page.
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

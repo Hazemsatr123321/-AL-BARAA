@@ -1,0 +1,7 @@
+{
+  "_doc": "The AL-BARAA mark: the Arabic letter baa (ب), a bowl with one dot below. stem = the bowl (ink colour), shoulder = the dot (brand orange), leg is unused. Used by Header.tsx, SplashScreen.tsx, scripts/gen-icons.mjs and scripts/gen-og.mjs.",
+  "viewBox": "3 3 42 42",
+  "stem": "M6 12h8v12a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4V12h8v12a12 12 0 0 1-12 12H18A12 12 0 0 1 6 24Z",
+  "shoulder": "M24 37a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  "leg": "M0 0Z"
+}

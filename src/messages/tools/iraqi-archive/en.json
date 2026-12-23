@@ -1,0 +1,22 @@
+{
+  "incoming-outgoing-register": {
+    "name": "Incoming & Outgoing Register",
+    "desc": "Log incoming and outgoing letters with numbers, dates, parties and folders; search, filter and export to Excel, CSV or PDF. Your data stays in your browser.",
+    "t": {}
+  },
+  "transactions-tracker": {
+    "name": "Transactions Tracker",
+    "desc": "Track transactions with number, client, received and delivery dates, status, fees and balance, with overdue alerts and monthly reports.",
+    "t": {}
+  },
+  "document-archive": {
+    "name": "Document Archive",
+    "desc": "An index of your documents: title, folder, number, where it is kept, tags and notes, with fast search. It stores descriptions only, not the files.",
+    "t": {}
+  },
+  "file-organizer": {
+    "name": "File Organizer",
+    "desc": "Pick files or a folder and get them arranged into folders by month, year or type with tidy names, as an organised ZIP or a CSV plan. Files are processed in your browser, never uploaded.",
+    "t": {}
+  }
+}
