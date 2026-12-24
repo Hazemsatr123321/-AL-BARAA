@@ -11,7 +11,13 @@ const config: NextConfig = {
   // NIFKIT_BUILD_CPUS sets how many workers generate the ~38k static pages (memory bound: about 2-3 GB each).
   experimental: {
     globalNotFound: true,
-    ...(process.env.NIFKIT_BUILD_CPUS ? { cpus: Number(process.env.NIFKIT_BUILD_CPUS), webpackMemoryOptimizations: true } : {}),
+    ...(process.env.NIFKIT_BUILD_CPUS ? {
+      cpus: Number(process.env.NIFKIT_BUILD_CPUS),
+      webpackMemoryOptimizations: true,
+      // A custom webpack hook disables the worker by default. Run each compiler
+      // in a separate process so its heap is released before the next compiler.
+      webpackBuildWorker: true,
+    } : {}),
   },
   webpack(cfg, { isServer, webpack }) {
     if (!isServer) {
