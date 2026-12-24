@@ -22,6 +22,7 @@ export function buildHits(index: SearchIndex, locale: string, scope: DirScope, c
     const i = (seen[category] = (seen[category] ?? -1) + 1);
     if (!(category in catNames)) continue;
     if (scope.category && category !== scope.category) continue;
+    if (scope.categories && !scope.categories.includes(category)) continue;
     const ids = (tagIdx ?? []).map((n) => tags[n]?.[0]).filter(Boolean) as string[];
     if (scope.tag && !ids.includes(scope.tag)) continue;
     hits.push({

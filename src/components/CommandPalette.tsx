@@ -42,7 +42,7 @@ const PAGES: [string, string, string][] = [
   ["start", "startLink", "start page new tab home"],
   ["privacy", "privacy", "privacy data storage offline"],
   ["contact", "contact", "contact feedback email"],
-  ["sponsor", "becomeSponsor", "sponsor advertise"],
+  ["sponsor", "sponsorsTitle", "sponsor sponsors advertise"],
   ["sitemap", "sitemap", "sitemap site map all tools list index every tool page directory"],
 ];
 

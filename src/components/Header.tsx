@@ -9,16 +9,22 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemePicker from "./ThemePicker";
 import SoundToggle from "./SoundToggle";
 import MARK from "@/lib/brand-mark.json";
-import { Settings } from "@/components/icons";
+import { LayoutDashboard, LayoutGrid, BookOpen, Info, Settings } from "@/components/icons";
 
 export default function Header({ locale, ui }: { locale: Locale; ui: Messages["ui"] }) {
   return (
-    <header className="zen-hide sticky top-0 z-20 border-b border-border bg-surface-page/85 backdrop-blur">
+    <header className="site-header zen-hide sticky top-0 z-30 border-b border-border/70 bg-surface-page/75 backdrop-blur-2xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href={`/${locale}/`} className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
           <Logo />
           <span className="hdr-name">{SITE.name}</span>
         </Link>
+        <nav className="hidden items-center gap-1 xl:flex" aria-label={ui.navLabel}>
+          <HeaderLink href={`/${locale}/`} icon={LayoutDashboard}>{ui.navHome}</HeaderLink>
+          <HeaderLink href={`/${locale}/tools/`} icon={LayoutGrid}>{ui.allTools}</HeaderLink>
+          <HeaderLink href={`/${locale}/library/`} icon={BookOpen}>{ui.iraqiLibrary}</HeaderLink>
+          <HeaderLink href={`/${locale}/about/`} icon={Info}>{ui.aboutLink}</HeaderLink>
+        </nav>
         {/* Tool pages put their compact bar here once the title scrolls away (components/ToolHeaderBar.tsx). */}
         <div id="hdr-tool" className="flex min-w-0 flex-1 empty:hidden" />
         <div className="flex shrink-0 items-center gap-2">
@@ -42,6 +48,15 @@ export default function Header({ locale, ui }: { locale: Locale; ui: Messages["u
         </div>
       </div>
     </header>
+  );
+}
+
+function HeaderLink({ href, icon: Icon, children }: { href: string; icon: typeof LayoutGrid; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:bg-surface-card hover:text-text-primary focus-visible:shadow-focus focus-visible:outline-none">
+      <Icon size={15} aria-hidden="true" />
+      {children}
+    </Link>
   );
 }
 

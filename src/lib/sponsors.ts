@@ -1,11 +1,8 @@
-// Sponsors and sponsor placements. Two paid slots today (FoxReach, Buildberg); every other slot shows an
-// "open for bids" card that opens an email (lib/mail.ts). To add a sponsor: add a row here, a logo in public/sponsors/,
-// and its tagline key (`sponsor_<id>`) in all 8 locales.
+// Sponsor placements. Active sponsors are filtered through the runtime settings.
 import type { Category } from "@/lib/tools";
-import { mailLink } from "./mail";
 
 export type Sponsor = { id: string; name: string; url: string; logo: string; categories: Category[] };
-export type SponsorUi = { sponsored: string; openTitle: string; openBody: string; openCta: string; tagline: Record<string, string> };
+export type SponsorUi = { sponsored: string; tagline: Record<string, string> };
 
 export const SPONSORS: Sponsor[] = [
   { id: "foxreach", name: "FoxReach", url: "https://foxreach.io/", logo: "/sponsors/foxreach.svg", categories: ["social", "business", "text", "media"] },
@@ -30,17 +27,9 @@ export function sponsorHref(s: Sponsor, placement: Placement, detail?: string) {
   return u.toString();
 }
 
-/** Email link props for an open slot, with the placement in the subject so bids say which spot they want. */
-export function bidLink(locale: string, placement: Placement, detail?: string) {
-  return mailLink(locale, `AL-BARAA sponsorship: ${placement}${detail ? ` (${detail})` : ""}`);
-}
-
 export function sponsorUi(ui: Record<string, string>): SponsorUi {
   return {
     sponsored: ui.sponsored,
-    openTitle: ui.sponsorOpenTitle,
-    openBody: ui.sponsorOpenBody,
-    openCta: ui.sponsorOpenCta,
     tagline: { foxreach: ui.sponsor_foxreach, buildberg: ui.sponsor_buildberg },
   };
 }
@@ -51,13 +40,9 @@ function hash(s: string) {
   return h;
 }
 
-/**
- * The sponsor for a tool page: the one whose categories match, otherwise alternating by slug.
- * About one tool in five shows the open slot instead, so the offer to bid is visible across the site.
- */
-export function sponsorForTool(slug: string, category: Category): Sponsor | null {
+/** The sponsor for a tool page: the one whose categories match, otherwise alternating by slug. */
+export function sponsorForTool(slug: string, category: Category): Sponsor {
   const h = hash(slug);
-  if (h % 5 === 0) return null;
   return SPONSORS.find((s) => s.categories.includes(category)) ?? SPONSORS[h % SPONSORS.length];
 }
 

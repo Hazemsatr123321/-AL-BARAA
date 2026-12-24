@@ -134,7 +134,6 @@ export default async function CategoryPage({ params }: P) {
 
       <aside className="grid grid-cols-1 gap-3 pt-6 sm:grid-cols-2" aria-label={m.ui.sponsorsTitle}>
         <SponsorCard sponsor={sponsorForCategory(category)} ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="category" detail={category} variant="wide" />
-        <SponsorCard sponsor={null} ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="category" detail={category} variant="wide" />
       </aside>
 
       <section className="pt-10" aria-labelledby="all-tools">

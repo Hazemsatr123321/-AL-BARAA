@@ -54,6 +54,14 @@ describe("Animated tiles", () => {
     fireEvent.click(screen.getAllByRole("link")[0]);
     expect(rpcCalls).toHaveLength(0);
   });
+  it("renders saved coverflow settings as a flat slide transition", () => {
+    const d = mergeDisplay({ tiles: { transition: "coverflow" } });
+    expect(d.tiles.transition).toBe("slide");
+    const { container } = render(<AdTiles ads={ads} display={d} t={T} />);
+    expect(container.querySelector(".ad-tile")?.getAttribute("style")).toContain("translateX");
+    expect(container.querySelector(".ad-tile")?.getAttribute("style")).not.toMatch(/translateZ|rotateY/);
+    expect(container.querySelector("[style*='perspective']")).toBeNull();
+  });
 });
 
 describe("Footer strip", () => {
@@ -86,6 +94,6 @@ describe("Which ads are shown (schedule and placement rules)", () => {
   });
   it("display settings fall back to safe defaults and ship switched off", () => {
     expect(mergeDisplay(null).enabled).toBe(false);
-    expect(mergeDisplay({ mode: "screen", tiles: { speed: 9 } }).tiles.transition).toBe("coverflow");
+    expect(mergeDisplay({ mode: "screen", tiles: { speed: 9 } }).tiles.transition).toBe("slide");
   });
 });

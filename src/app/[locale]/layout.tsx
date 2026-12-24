@@ -62,11 +62,25 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <Header locale={locale} ui={m.ui} />
         <InstallBar text={m.ui.installBarText} install={m.ui.installBarBtn} how={m.ui.installBarHow} close={m.ui.installBarClose} iosHelp={m.ui.installIos} />
         <NavMemory locale={locale} />
-        <div className="zen-main mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6"><ToolGate message={(m.ui as unknown as Record<string, string>).toolUnavailable} />{children}</div>
-        <div className="zen-hide"><AdsFooter labels={stageLabels(m.ui as unknown as Record<string, string>)} /></div>
+        <div className="zen-main mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 xl:pb-16"><ToolGate message={(m.ui as unknown as Record<string, string>).toolUnavailable} />{children}</div>
+        <div className="zen-hide pb-24 xl:pb-0"><AdsFooter labels={stageLabels(m.ui as unknown as Record<string, string>)} /></div>
         <SiteFooter locale={locale} m={m} />
-        <div aria-hidden="true" className="h-24 md:hidden" />
-        <BottomNav locale={locale} t={{ label: m.ui.navLabel, home: m.ui.navHome, search: m.ui.navSearch, favourites: m.ui.navFavorites, settings: m.ui.navSettings }} />
+        <BottomNav locale={locale} t={{
+          label: m.ui.navLabel,
+          home: m.ui.navHome,
+          tools: m.ui.allTools,
+          platform: m.ui.aboutLink,
+          favourites: m.ui.navFavorites,
+          more: m.ui.moreTab,
+          library: m.ui.iraqiLibrary,
+          settings: m.ui.settings,
+          sponsors: m.ui.sponsorsTitle,
+          start: m.ui.startLink,
+          contact: m.ui.contact,
+          privacy: m.ui.privacy,
+          terms: m.ui.termsLink,
+          search: m.ui.cmdSearch,
+        }} />
         <SplashScreen name={SITE.name} tagline={m.ui.splashTagline} />
         <MailHandler />
         <KeyPageBoundary />

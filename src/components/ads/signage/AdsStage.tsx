@@ -28,12 +28,15 @@ export function AdsStage({ labels, preview }: { labels: StageLabels; preview?: A
   const screen = d.display.mode === "screen" ? screenAds(d) : [];
   if (!tiles.length && !screen.length) return null;
   return (
-    <section aria-labelledby="ads-stage" className="mt-7 overflow-hidden rounded-3xl border border-border bg-surface-card p-3 shadow-card sm:mt-9 sm:p-5">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="ads-stage" className="text-base font-semibold text-text-primary sm:text-lg">{labels.section}</h2>
-        <p className="text-[11px] text-text-tertiary sm:text-xs">{labels.sub}</p>
+    <section aria-labelledby="ads-stage" className="app-ad-stage mt-6 overflow-hidden rounded-[28px] border border-border/70 p-3 shadow-card sm:mt-8 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-3 px-1">
+        <div className="min-w-0">
+          <h2 id="ads-stage" className="text-base font-semibold text-text-primary sm:text-lg">{labels.section}</h2>
+          <p className="mt-0.5 text-[11px] text-text-tertiary sm:text-xs">{labels.sub}</p>
+        </div>
+        <span className="shrink-0 rounded-full border border-border/70 bg-surface-card/75 px-2.5 py-1 text-[10px] font-medium text-text-tertiary">{labels.label}</span>
       </div>
-      <div className="rounded-2xl bg-surface-section/60 p-1.5 sm:p-3">
+      <div className="overflow-hidden rounded-[22px] border border-border/50 bg-surface-section/55 p-1.5 sm:p-3">
         {d.display.mode === "tiles" ? <AdTiles ads={tiles} display={d.display} t={labels} preview={!!preview} /> : <VideoScreen ads={screen} display={d.display} loop={d.playlist ? d.playlist.loop : d.display.screen.loop} t={labels} preview={!!preview} playlistId={d.playlist?.id ?? null} />}
       </div>
     </section>

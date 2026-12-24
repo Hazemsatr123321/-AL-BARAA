@@ -36,18 +36,20 @@ export default function SiteFooter({ locale, m }: { locale: Locale; m: Messages 
   const pages = [
     { href: `/${locale}/start/`, label: ui.startLink },
     { href: `/${locale}/bookmarks/`, label: ui.bmTitle },
+    { href: `/${locale}/tools/`, label: ui.allTools },
+    { href: `/${locale}/library/`, label: ui.iraqiLibrary },
     { href: `/${locale}/settings/`, label: ui.settings },
     { href: `/${locale}/about/`, label: ui.aboutLink },
     { href: `/${locale}/contact/`, label: ui.contact },
     { href: `/${locale}/privacy/`, label: ui.privacy },
     { href: `/${locale}/terms/`, label: ui.termsLink },
-    { href: `/${locale}/sponsor/`, label: ui.becomeSponsor },
+    { href: `/${locale}/sponsor/`, label: ui.sponsorsTitle },
     { href: `/${locale}/sitemap/`, label: ui.sitemap },
   ];
   const link = "rounded-md py-1 text-[13px] text-text-secondary transition-colors hover:text-text-primary focus-visible:shadow-focus focus-visible:outline-none touch:py-2";
   const iconBtn = "grid h-9 w-9 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-card hover:text-text-primary focus-visible:shadow-focus focus-visible:outline-none";
   return (
-    <footer className="zen-hide border-t border-border bg-surface-section/60">
+    <footer className="zen-hide border-t border-border/70 bg-surface-section/45 pb-24 backdrop-blur-xl xl:pb-0">
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6">
         <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2.1fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]">
           {/* brand */}
@@ -132,6 +134,8 @@ export default function SiteFooter({ locale, m }: { locale: Locale; m: Messages 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <p className="text-xs text-text-tertiary">
             © {new Date().getFullYear()} {SITE.name}
+            <span aria-hidden="true"> · </span>
+            {ui.siteOwner}
             <span aria-hidden="true"> · </span>
             <a href={`/${locale}/`} className="hover:text-text-primary hover:underline">
               {ui.toolsCount.replace("{count}", nf.format(TOOLS.length))}

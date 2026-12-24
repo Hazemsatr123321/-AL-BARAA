@@ -4,22 +4,18 @@ import { getMessages, toolMsg } from "@/lib/messages";
 import { faqNode, jsonLd, orgNode, seo, websiteNode } from "@/lib/seo";
 import { CATEGORIES, TOOLS, toolsIn } from "@/lib/tools";
 import { SITE } from "@/lib/site";
-import ToolDirectory from "@/components/ToolDirectory";
-import { cardUiOf } from "@/components/StaticToolBits";
-import TagChip from "@/components/TagChip";
 import CategoryCard from "@/components/CategoryCard";
-import { categoryArtKeys } from "@/components/CategoryArt";
-import FeaturedToolCard, { featuredIconKeys } from "@/components/FeaturedToolCard";
+import TagChip from "@/components/TagChip";
+import FeaturedToolCard from "@/components/FeaturedToolCard";
 import Faq from "@/components/Faq";
 import { sponsorUi } from "@/lib/sponsors";
 import SponsorGrid from "@/components/SponsorGrid";
 import HeroSearch from "@/components/home/HeroSearch";
 import PasteAnything from "@/components/home/PasteAnything";
 import HomeShelf from "@/components/home/HomeShelf";
-import StartFromTask, { startTaskIconKeys } from "@/components/home/StartFromTask";
+import StartFromTask from "@/components/home/StartFromTask";
 import { Gift, Lock, UserX } from "@/components/icons";
 import { POPULAR_TAGS, tagCount, tagName } from "@/lib/tags";
-import { buildDirectory } from "@/lib/directory";
 import AdUnit from "@/components/ads/AdUnit";
 import { AdsStage } from "@/components/ads/signage/AdsStage";
 import { stageLabels } from "@/lib/ad-labels";
@@ -39,12 +35,12 @@ const POPULAR = [...CATEGORIES]
   .slice(0, 8)
   .map((c) => toolsIn(c)[0])
   .filter(Boolean);
+const HOME_CATEGORIES = ["official", "office", "pdf", "files", "business", "utilities"] as const;
 
 export default async function Home({ params }: P) {
   const { locale } = await params;
   if (!isLocale(locale)) return null;
   const m = await getMessages(locale);
-  const { groups, tagNames } = await buildDirectory(m, locale);
   const count = String(TOOLS.length);
   const perks: { icon: typeof Gift; label: string; href?: string; title?: string }[] = [
     { icon: Gift, label: m.ui.perkFree },
@@ -58,19 +54,19 @@ export default async function Home({ params }: P) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
-      <section className="home-hero relative isolate -mx-4 overflow-hidden px-4 pb-10 pt-12 sm:-mx-6 sm:px-6 sm:pb-12 sm:pt-20">
+      <section className="home-hero relative isolate -mx-4 overflow-hidden px-4 pb-7 pt-8 sm:-mx-6 sm:px-6 sm:pb-10 sm:pt-12">
         <div aria-hidden="true" className="home-hero-bg pointer-events-none absolute inset-0 -z-10" />
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-surface-card/80 px-3 py-1 text-xs font-medium text-text-secondary shadow-xs backdrop-blur">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-card/75 px-3 py-1 text-xs font-medium text-text-secondary shadow-xs backdrop-blur-xl">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-semantic-success opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-semantic-success" />
             </span>
             {m.ui.toolsCount.replace("{count}", count)}
           </p>
-          <h1 className="text-[34px] font-semibold leading-[42px] tracking-tight text-balance sm:text-[52px] sm:leading-[60px]">{m.ui.heroTitle}</h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-6 text-text-secondary text-pretty sm:text-base sm:leading-7">{m.ui.heroSub.replace("{count}", count)}</p>
-          <div className="mt-7 flex w-full justify-center">
+          <h1 className="text-[30px] font-semibold leading-[38px] tracking-tight text-balance sm:text-[48px] sm:leading-[56px]">{m.ui.heroTitle}</h1>
+          <p className="mt-3 max-w-xl text-[14px] leading-6 text-text-secondary text-pretty sm:text-base sm:leading-7">{m.ui.heroSub.replace("{count}", count)}</p>
+          <div className="mt-5 flex w-full justify-center">
             <HeroSearch placeholder={m.ui.cmdPlaceholder.replace("{count}", count)} voiceLabel={m.ui.voiceSearch} />
           </div>
           <PasteAnything
@@ -124,30 +120,11 @@ export default async function Home({ params }: P) {
 
       <HomeShelf locale={locale} favouritesLabel={m.ui.favourites} recentLabel={m.ui.cmdRecent} filesLabel={m.ui.recentFiles} />
 
-      <div id="tools" className="scroll-mt-20">
-        <section aria-labelledby="browse-cats">
-          <h2 id="browse-cats" className="mb-4 text-lg font-semibold text-text-primary">
-            {m.ui.browseCategories}
-          </h2>
-          <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CATEGORIES.map((c) => (
-              <CategoryCard key={c} href={`/${locale}/c/${c}/`} category={c} name={m.categories[c].name} desc={m.categories[c].desc} count={m.ui.toolsCount.replace("{count}", String(toolsIn(c).length))} sprite />
-            ))}
-          </div>
-        </section>
-
-        <section className="pt-10" aria-labelledby="all-tools">
-          <h2 id="all-tools" className="mb-1 text-lg font-semibold text-text-primary">
-            {m.ui.allTools}
-          </h2>
-          <ToolDirectory groups={groups} tagNames={tagNames} ui={m.ui} cardUi={cardUiOf(m)} locale={locale} iconKeys={[...CATEGORIES.flatMap((c) => categoryArtKeys(c)), ...POPULAR.flatMap((t) => featuredIconKeys(t.slug, t.category)), ...startTaskIconKeys()]} />
-        </section>
-      </div>
-
-      <section aria-labelledby="popular">
-        <h2 id="popular" className="mb-4 text-lg font-semibold text-text-primary">
-          {m.ui.mostPopular}
-        </h2>
+      <section className="app-section" aria-labelledby="popular">
+        <div className="app-section-heading">
+          <h2 id="popular">{m.ui.mostPopular}</h2>
+          <Link href={`/${locale}/tools/`} className="app-text-link">{m.ui.allTools}</Link>
+        </div>
         <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {POPULAR.map((t) => {
             const tm = toolMsg(m, t.slug);
@@ -156,21 +133,31 @@ export default async function Home({ params }: P) {
         </div>
       </section>
 
+      <section id="tools" className="app-section scroll-mt-20" aria-labelledby="browse-cats">
+        <div className="app-section-heading">
+          <h2 id="browse-cats">{m.ui.browseCategories}</h2>
+          <Link href={`/${locale}/tools/`} className="app-text-link">{m.ui.allTools}</Link>
+        </div>
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {HOME_CATEGORIES.map((category) => (
+            <CategoryCard key={category} href={`/${locale}/c/${category}/`} category={category} name={m.categories[category].name} desc={m.categories[category].desc} count={m.ui.toolsCount.replace("{count}", String(toolsIn(category).length))} />
+          ))}
+        </div>
+      </section>
+
       <StartFromTask locale={locale} title={m.ui.startTaskTitle} sub={m.ui.startTaskSub} tasks={m.ui.tasks as Record<string, string>} toolName={(slug) => toolMsg(m, slug).name} />
 
-      <section className="pt-14" aria-labelledby="sponsors">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <section className="app-section" aria-labelledby="sponsors">
+        <div className="app-section-heading">
           <div>
-            <h2 id="sponsors" className="text-lg font-semibold text-text-primary">
-              {m.ui.sponsorsTitle}
-            </h2>
-            <p className="text-[13px] text-text-secondary">{m.ui.sponsorsIntro}</p>
+            <h2 id="sponsors">{m.ui.sponsorsTitle}</h2>
+            <p>{m.ui.sponsorsIntro}</p>
           </div>
-          <Link href={`/${locale}/sponsor/`} className="text-[13px] font-medium text-brand-primary-ink hover:underline">
-            {m.ui.becomeSponsor}
+          <Link href={`/${locale}/sponsor/`} className="app-text-link">
+            {m.ui.sponsorPageCurrent}
           </Link>
         </div>
-        <SponsorGrid ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="home" includeOpen />
+        <SponsorGrid ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="home" />
       </section>
 
       <Faq title={m.ui.faqTitle} items={faq} id="home-faq" />

@@ -1,10 +1,9 @@
-// Sponsor cards. "tile" sits in grids (home, category, sponsor page); "wide" sits under a tool.
-// Open slots render the same frame with a dashed border and a mailto to bid.
+// Sponsor cards. "tile" sits in grids (home and sponsor page); "wide" sits under a tool or category.
 "use client";
 import { useEffect, useState } from "react";
-import { activeSponsors, bidLink, sponsorHref, type Placement, type Sponsor, type SponsorUi } from "@/lib/sponsors";
+import { activeSponsors, sponsorHref, type Placement, type Sponsor, type SponsorUi } from "@/lib/sponsors";
 import { remoteSettings } from "@/lib/remote-settings";
-import { ArrowUpRight, Megaphone } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 
 export default function SponsorCard({
   sponsor,
@@ -13,7 +12,7 @@ export default function SponsorCard({
   detail,
   variant = "tile",
 }: {
-  sponsor: Sponsor | null;
+  sponsor: Sponsor;
   ui: SponsorUi;
   placement: Placement;
   detail?: string;
@@ -21,7 +20,6 @@ export default function SponsorCard({
 }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    if (!sponsor) return;
     let alive = true;
     remoteSettings().then((settings) => {
       if (alive && Array.isArray(settings.sponsors)) {
@@ -29,28 +27,11 @@ export default function SponsorCard({
       }
     });
     return () => { alive = false; };
-  }, [sponsor?.id]);
+  }, [sponsor.id]);
 
   const wide = variant === "wide";
   const frame = `group relative flex ${wide ? "flex-row items-center gap-4" : "flex-col gap-3"} rounded-2xl border p-4 transition-colors focus-visible:shadow-focus focus-visible:outline-none`;
-  if (sponsor && !visible) return null;
-  if (!sponsor) {
-    return (
-      <a {...bidLink("en", placement, detail)} className={`${frame} border-dashed border-border bg-transparent hover:border-brand-primary/60 hover:bg-surface-section`}>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-dashed border-border text-text-muted transition-colors group-hover:text-brand-primary">
-          <Megaphone size={20} aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold text-text-primary">{ui.openTitle}</span>
-          <span className="mt-0.5 block text-[13px] leading-5 text-text-secondary">{ui.openBody}</span>
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand-primary-ink">
-          {ui.openCta}
-          <ArrowUpRight size={14} aria-hidden="true" className="rtl:-scale-x-100" />
-        </span>
-      </a>
-    );
-  }
+  if (!visible) return null;
   return (
     <a
       href={sponsorHref(sponsor, placement, detail)}

@@ -20,7 +20,7 @@ export type DirUi = Record<
   string
 >;
 /** Which tools the page lists: all, one category, or one tag. */
-export type DirScope = { category?: string; tag?: string };
+export type DirScope = { category?: string; categories?: string[]; tag?: string };
 type Sort = "popular" | "az" | "za";
 type Mod = typeof import("./directory-engine");
 type Data = { mod: Mod; all: Hit[]; tagNames: Record<string, string>; engine: Engine | null };

@@ -51,15 +51,15 @@ export default function DisplayTab({ sb, ads }: { sb: SupabaseClient; me: Me; ad
         <div className="grid gap-3 md:grid-cols-2">
           <label className="flex items-center gap-2 text-[14px] font-medium"><input type="checkbox" checked={d.enabled} onChange={(e) => set({ enabled: e.target.checked })} /> تشغيل قسم الإعلانات في الصفحة الرئيسية (إيقافه يخفيه فوراً)</label>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={d.motion} onChange={(e) => set({ motion: e.target.checked })} /> تفعيل الحركة والتبديل التلقائي (إيقافه يجعل العرض ثابتاً)</label>
-          <Field label="نمط العرض الرئيسي"><select className={inputCls} value={d.mode} onChange={(e) => set({ mode: e.target.value as AdDisplay["mode"] })}><option value="tiles">المربعات الإعلانية المتنقلة (3D)</option><option value="screen">الشاشة الواحدة للفيديوهات المتتابعة</option></select></Field>
+          <Field label="نمط العرض الرئيسي"><select className={inputCls} value={d.mode} onChange={(e) => set({ mode: e.target.value as AdDisplay["mode"] })}><option value="tiles">بطاقات إعلانية متتابعة</option><option value="screen">الشاشة الواحدة للفيديوهات المتتابعة</option></select></Field>
           <Field label="خلفية الشاشة"><select className={inputCls} value={d.background} onChange={(e) => set({ background: e.target.value as AdDisplay["background"] })}><option value="blur">ضبابية من نفس الصورة</option><option value="dark">سوداء</option></select></Field>
         </div>
       </Card>
       {d.mode === "tiles" ? (
-        <Card title="المربعات المتنقلة">
+        <Card title="البطاقات الإعلانية">
           <div className="grid gap-3 md:grid-cols-2">
             <Field label={`سرعة الانتقال: كل ${d.tiles.speed} ثوانٍ`}><input type="range" min={3} max={20} value={d.tiles.speed} onChange={(e) => sub("tiles", { speed: Number(e.target.value) })} className="w-full" /></Field>
-            <Field label="نوع التأثير"><select className={inputCls} value={d.tiles.transition} onChange={(e) => sub("tiles", { transition: e.target.value as never })}><option value="coverflow">ثلاثي الأبعاد (Coverflow)</option><option value="slide">انزلاق</option><option value="fade">تلاشٍ</option></select></Field>
+            <Field label="نوع التأثير"><select className={inputCls} value={d.tiles.transition} onChange={(e) => sub("tiles", { transition: e.target.value as never })}><option value="slide">انزلاق</option><option value="fade">تلاشٍ</option></select></Field>
           </div>
           <div className="mt-3">{flags("tiles")}</div>
         </Card>

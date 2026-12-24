@@ -7,7 +7,7 @@ const KEYS = [
   "favourites", "noResults", "setTheme", "tags", "themeDark", "themeLight", "themeSystem", "toolsCount",
   "cmdFilter", "cmdFilterHint", "cmdRecentSearches", "cmdRefine", "cmdRemoveTag", "cmdSearchEverywhere", "cmdSearchIn", "cmdSearchTagged", "cmdShowAll",
   // Pages the palette can open (CommandPalette PAGES).
-  "nfHome", "settings", "startLink", "privacy", "contact", "becomeSponsor", "sitemap",
+  "nfHome", "settings", "startLink", "privacy", "contact", "sponsorsTitle", "sitemap",
   // VoiceSearch.
   "voiceCancel", "voiceCloudNote", "voiceCloudOk", "voiceDenied", "voiceDownloading", "voiceFailed", "voiceListening", "voiceNothing", "voiceSearch", "voiceStop",
 ] as const;

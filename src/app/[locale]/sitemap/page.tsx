@@ -52,9 +52,12 @@ export default async function SitemapPage({ params }: P) {
     [href("start/"), ui.startLink],
     [href("bookmarks/"), ui.bmTitle],
     [href("settings/"), ui.settings],
+    [href("tools/"), ui.allTools],
+    [href("library/"), ui.iraqiLibrary],
+    [href("about/"), ui.aboutLink],
     [href("privacy/"), ui.privacy],
     [href("contact/"), ui.contact],
-    [href("sponsor/"), ui.becomeSponsor],
+    [href("sponsor/"), ui.sponsorsTitle],
     ["/sitemap.xml", ui.sitemapXml],
   ];
   const tags = [...POPULAR_TAGS, ...TAGS.filter((t) => !POPULAR_TAGS.includes(t))].filter((t) => tagCount(t) > 0);

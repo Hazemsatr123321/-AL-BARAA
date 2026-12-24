@@ -7,7 +7,7 @@ import { isRtl, useOnScreen, useReducedMotion } from "./useStage";
 type T = { next: string; prev: string; label: string; cta: string };
 
 /**
- * Mode 1: animated 3D tiles. A coverflow of advertiser cards that rotates slowly by itself (speed set in /admin),
+ * Mode 1: a flat advertiser-card carousel that rotates slowly by itself (speed set in /admin),
  * can be moved by hand (buttons, dots, swipe, arrow keys), pauses on hover/focus/touch and when off screen, and never moves
  * when the visitor prefers reduced motion. Only the front card's video plays.
  */
@@ -37,10 +37,9 @@ export default function AdTiles({ ads, display, t, preview = false }: { ads: Ad[
   const style = (o: number): React.CSSProperties => {
     const a = Math.abs(o);
     if (a > 2) return { opacity: 0, pointerEvents: "none", transform: `translateX(${sgn * o * 60}%) scale(.6)` };
-    const base: React.CSSProperties = { zIndex: 10 - a, opacity: a === 0 ? 1 : a === 1 ? 0.75 : 0.35, pointerEvents: a === 0 ? "auto" : "auto" };
-    if (cfg.transition === "fade") return { ...base, transform: "none", opacity: a === 0 ? 1 : 0, pointerEvents: a === 0 ? "auto" : "none" };
-    if (cfg.transition === "slide") return { ...base, transform: `translateX(${sgn * o * 104}%)` };
-    return { ...base, transform: `translateX(${sgn * o * 52}%) translateZ(${-a * 140}px) rotateY(${-sgn * o * 26}deg) scale(${1 - a * 0.08})` };
+    const base: React.CSSProperties = { zIndex: 10 - a, opacity: a === 0 ? 1 : 0, pointerEvents: a === 0 ? "auto" : "none" };
+    if (cfg.transition === "fade") return { ...base, transform: "none" };
+    return { ...base, transform: `translateX(${sgn * o * 104}%)` };
   };
   const rel = (k: number) => { let o = k - i; if (o > n / 2) o -= n; if (o < -n / 2) o += n; return o; };
 
@@ -50,8 +49,8 @@ export default function AdTiles({ ads, display, t, preview = false }: { ads: Ad[
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(rtl ? -1 : 1); if (e.key === "ArrowLeft") go(rtl ? 1 : -1); }}
       onPointerDown={(e) => { drag.current = e.clientX; setHold(true); }}
       onPointerUp={(e) => { if (drag.current !== null) { const dx = e.clientX - drag.current; if (Math.abs(dx) > 40) go((dx < 0 ? 1 : -1) * (rtl ? -1 : 1)); } drag.current = null; setHold(false); }}>
-      <div className="relative mx-auto w-full max-w-4xl overflow-hidden" style={{ height: H + 40, perspective: "1100px" }}>
-        <div className="absolute inset-0 flex items-center justify-center" style={{ transformStyle: "preserve-3d" }}>
+      <div className="relative mx-auto w-full max-w-4xl overflow-hidden" style={{ height: H + 40 }}>
+        <div className="absolute inset-0 flex items-center justify-center">
           {ads.map((ad, k) => {
             const o = rel(k);
             return (

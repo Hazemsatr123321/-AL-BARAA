@@ -14,7 +14,7 @@ export type Ad = {
 };
 
 export type Flags = { showLogo: boolean; showTitle: boolean; showDescription: boolean; showCta: boolean };
-export type Transition = "coverflow" | "slide" | "fade";
+export type Transition = "slide" | "fade";
 export type AdDisplay = {
   enabled: boolean; mode: "tiles" | "screen"; motion: boolean; aspect: string; background: "dark" | "blur";
   tiles: Flags & { speed: number; transition: Transition };
@@ -23,14 +23,17 @@ export type AdDisplay = {
 };
 export const DISPLAY_DEFAULTS: AdDisplay = {
   enabled: false, mode: "tiles", motion: true, aspect: "16/9", background: "blur",
-  tiles: { speed: 6, transition: "coverflow", showLogo: true, showTitle: true, showDescription: true, showCta: true },
+  tiles: { speed: 6, transition: "slide", showLogo: true, showTitle: true, showDescription: true, showCta: true },
   screen: { playlist_id: null, loop: true, imageSeconds: 8, transition: "fade", showLogo: true, showTitle: true, showDescription: true, showCta: true },
   footer: { enabled: false, speed: 5, transition: "slide", showLogo: true, showTitle: true, showDescription: false, showCta: false },
 };
 
 export function mergeDisplay(v: unknown): AdDisplay {
   const o = (v && typeof v === "object" ? v : {}) as Partial<AdDisplay>;
-  return { ...DISPLAY_DEFAULTS, ...o, tiles: { ...DISPLAY_DEFAULTS.tiles, ...(o.tiles ?? {}) }, screen: { ...DISPLAY_DEFAULTS.screen, ...(o.screen ?? {}) }, footer: { ...DISPLAY_DEFAULTS.footer, ...(o.footer ?? {}) } };
+  const savedTransition = (o.tiles as { transition?: unknown } | undefined)?.transition;
+  const tiles = { ...DISPLAY_DEFAULTS.tiles, ...(o.tiles ?? {}) };
+  if (savedTransition === "coverflow") tiles.transition = "slide";
+  return { ...DISPLAY_DEFAULTS, ...o, tiles, screen: { ...DISPLAY_DEFAULTS.screen, ...(o.screen ?? {}) }, footer: { ...DISPLAY_DEFAULTS.footer, ...(o.footer ?? {}) } };
 }
 
 export type AdsData = { display: AdDisplay; ads: Ad[]; playlist: { id: string; loop: boolean; adIds: string[] } | null };
