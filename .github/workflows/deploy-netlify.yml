@@ -1,9 +1,11 @@
 # Build AL-BARAA on GitHub's 16 GB machine and upload the finished "out" folder to Netlify.
-# Run it from the phone: GitHub app/website > repository > Actions > "Deploy to Netlify" > Run workflow.
+# Deploys every push to main; can also be started manually from Actions.
 # Needs two repository secrets (Settings > Secrets and variables > Actions): NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID.
 name: Deploy to Netlify
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       cpus:
@@ -40,6 +42,8 @@ jobs:
         run: pnpm install --no-frozen-lockfile --reporter=silent
 
       - name: Type check
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: npx tsc --noEmit
 
       - name: Unit tests (ad system)
@@ -57,7 +61,7 @@ jobs:
 
       - name: Build
         env:
-          NIFKIT_BUILD_CPUS: ${{ inputs.cpus }}
+          NIFKIT_BUILD_CPUS: ${{ inputs.cpus || '3' }}
           NODE_OPTIONS: --max-old-space-size=8192
           NEXT_TELEMETRY_DISABLED: "1"
           ALBARAA_SKIP_TYPECHECK: "1"

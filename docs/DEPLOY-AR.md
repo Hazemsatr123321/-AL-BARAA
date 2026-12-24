@@ -24,12 +24,19 @@
 **الطريقة أ (الموصى بها): البناء على GitHub ثم الرفع إلى Netlify**
 1. في Netlify: **Add new site > Deploy manually** وارفع أي ملف صغير (مثل `index.html` فيه كلمة test) لإنشاء موقع فارغ. من **Site configuration** انسخ **Site ID**.
 2. من **User settings > Applications > Personal access tokens** أنشئ رمزاً وانسخه.
-3. في GitHub: **Settings > Secrets and variables > Actions > New repository secret** أضف سرّين: `NETLIFY_AUTH_TOKEN` (الرمز) و`NETLIFY_SITE_ID` (المعرّف).
-4. في GitHub: **Actions > Deploy to Netlify > Run workflow**. يفحص الأنواع ويشغّل الاختبارات ويبني الموقع (قد يستغرق 30–90 دقيقة) ثم يرفعه.
+3. في GitHub: **Settings > Secrets and variables > Actions > New repository secret** أضف سرّين: `NETLIFY_AUTH_TOKEN` (الرمز) و`NETLIFY_SITE_ID` (المعرّف). تأكد أن Site ID يعود للموقع الصحيح.
+4. بعد ذلك، كل تحديث يُرفع إلى فرع `main` يُفحص ويُبنى ثم يُنشر تلقائياً على Netlify (قد يستغرق 30–90 دقيقة). لمعاودة النشر يدوياً: **Actions > Deploy to Netlify > Run workflow**. راقب نتيجة التشغيل؛ لا يُنشر التحديث إذا فشل الفحص أو البناء.
 
 **الطريقة ب: بناء Netlify نفسه** — **Add new site > Import from Git** واختر المستودع؛ ملف `netlify.toml` يحوي الإعدادات. قد يفشل إن كانت ذاكرة أو مهلة جهاز البناء غير كافية؛ في هذه الحالة استخدم الطريقة أ.
 
 **الطريقة ج: بناء على كمبيوتر** — `pnpm install --no-frozen-lockfile && pnpm build` ثم اسحب مجلد `out` إلى Netlify (Deploy manually).
+
+## النشر على Vercel
+1. في Vercel اختر **Add New > Project**، اربط مستودع GitHub، واترك إعدادات البناء من `vercel.json` كما هي. يُثبّت الاعتماديات بـ pnpm، ويشغّل تقليم الترجمات والبناء، ثم ينشر مجلد `out` كتصدير ثابت.
+2. في **Project Settings > Environment Variables** أضف القيم المستخدمة في `.env.production` (خصوصاً `NEXT_PUBLIC_SITE_URL` و`NEXT_PUBLIC_CONTACT_EMAIL` وبيانات Supabase العامة). لا ترفع أسرارًا إلى المستودع أو تضعها في متغيرات `NEXT_PUBLIC_*`.
+3. اختر Node.js 22 في إعدادات المشروع. للبناء الذي يتجاوز الذاكرة، أضف `NODE_OPTIONS=--max-old-space-size=6144` و`NIFKIT_BUILD_CPUS=2`. يمكن ضبط `NEXT_PUBLIC_LOCALES=ar,en` لتقليم البناء إلى العربية والإنجليزية وتقليل عدد الملفات؛ اتركه غير مضبوط لنشر كل اللغات. إذا ضبطت `ALBARAA_SKIP_TYPECHECK=1` لتقليل الذاكرة، شغّل `pnpm lint` في CI قبل النشر.
+4. التصدير الكامل يحتوي عشرات آلاف الصفحات الثابتة؛ تحقّق من حد الملفات في خطة Vercel قبل النشر. خطة Hobby قد لا تكفي للتصدير متعدد اللغات، وعندها قلّل اللغات عبر المتغير أعلاه أو استخدم خطة تسمح بعدد الملفات الناتج.
+5. بعد النشر، افحص `/ar/` و`/en/` و`/ads.txt` و`/admin/`، ثم اختبر تسجيل الدخول والإعلانات ونموذج التواصل كما في الخطوة 4.
 
 ## الخطوة 4: فحوص بعد أول نشر (لا تعتبر الموقع جاهزاً قبلها)
 - `https://موقعك/ar/` تفتح، و`/en/` تفتح.
@@ -39,8 +46,8 @@
 - جرّب نموذج «اتصل بنا» وتأكد أن الرسالة تظهر في تبويب «الرسائل».
 
 ## الخطوة 5: قيمتان يجب تغييرهما (ثم إعادة البناء)
-في الملف `.env.production`:
-- `NEXT_PUBLIC_SITE_URL` ← عنوان موقعك الحقيقي (مثل `https://albaraa.netlify.app` أو دومينك).
+في متغيرات بيئة منصة الاستضافة أو الملف `.env.production`:
+- `NEXT_PUBLIC_SITE_URL` ← عنوان موقعك الحقيقي (مثل `https://albaraa.netlify.app` أو عنوان مشروعك على Vercel أو دومينك).
 - `NEXT_PUBLIC_CONTACT_EMAIL` ← بريدك الحقيقي.
 حالياً مكتوب فيهما `albaraa.example` (قيمة مؤقتة) وتظهر في روابط الموقع وخرائطه إلى أن تُستبدل.
 
