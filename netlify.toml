@@ -12,6 +12,10 @@
   NEXT_TELEMETRY_DISABLED = "1"
   NODE_OPTIONS = "--max-old-space-size=6144"
   NIFKIT_BUILD_CPUS = "2"
+  # Languages to build. Must be set here: .env.production is git-ignored, so Netlify never sees it, and without this value
+  # prune-locales.mjs does nothing and all 19 languages (~38,000 pages) are built, which runs out of memory (exit code 137).
+  NEXT_PUBLIC_LOCALES = "ar,en"
+  NEXT_PUBLIC_DEFAULT_LOCALE = "ar"
   ALBARAA_SKIP_TYPECHECK = "1"   # CI runs tsc separately; Netlify's machine cannot hold Next's second whole-project type check
 
 [[headers]]

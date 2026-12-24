@@ -3,7 +3,8 @@
 // Security in supabase/schema.sql. No service-role key is ever used or shipped in the browser.
 // When the variables are missing (a fork, a local build) every call resolves to null and the site works unchanged.
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+// Supabase calls the same public key "publishable" (new name) or "anon" (old name); accept either variable.
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 export const supabaseConfigured = () => !!URL_ && !!KEY;
 export const supabaseEnv = () => ({ url: URL_, key: KEY });
