@@ -21,11 +21,11 @@
 2. فك ضغط الملف وارفع كل محتوياته إلى المستودع (`git push` أو GitHub Desktop). تأكد من وجود `.env.production` ومجلد `.github`.
 
 ## الخطوة 3: Netlify
-**الطريقة أ (الموصى بها): البناء على GitHub ثم الرفع إلى Netlify**
-1. في Netlify: **Add new site > Deploy manually** وارفع أي ملف صغير (مثل `index.html` فيه كلمة test) لإنشاء موقع فارغ. من **Site configuration** انسخ **Site ID**.
-2. من **User settings > Applications > Personal access tokens** أنشئ رمزاً وانسخه.
-3. في GitHub: **Settings > Secrets and variables > Actions > New repository secret** أضف سرّين: `NETLIFY_AUTH_TOKEN` (الرمز) و`NETLIFY_SITE_ID` (المعرّف). تأكد أن Site ID يعود للموقع الصحيح.
-4. بعد ذلك، كل تحديث يُرفع إلى فرع `main` يُفحص ويُبنى ثم يُنشر تلقائياً على Netlify (قد يستغرق 30–90 دقيقة). لمعاودة النشر يدوياً: **Actions > Deploy to Netlify > Run workflow**. راقب نتيجة التشغيل؛ لا يُنشر التحديث إذا فشل الفحص أو البناء.
+**الطريقة أ (الموصى بها): البناء على GitHub ثم الرفع من موقع Netlify**
+1. في GitHub افتح **Actions > Build for Netlify upload** وشغّل **Run workflow**، أو ارفع التحديث إلى `main` ليبدأ البناء تلقائياً. انتظر حتى تنجح جميع الخطوات.
+2. افتح تشغيل البناء الناجح ونزّل **albaraa-netlify-build** من قسم **Artifacts**. من الهاتف يمكنك رفع ملف ZIP مباشرة؛ أو فك ضغطه لرفع مجلد الموقع.
+3. افتح موقعك الحالي في Netlify ثم **Deploys**، واختر الرفع اليدوي وارفع ملف ZIP أو مجلد الموقع الناتج. تأكد أنك داخل الموقع والفريق الصحيحين، ثم انتظر نجاح النشر.
+لا تحتاج هذه الطريقة إلى `NETLIFY_AUTH_TOKEN` أو `NETLIFY_SITE_ID`؛ البناء يتم في GitHub والرفع يتم من حسابك في موقع Netlify.
 
 **الطريقة ب: بناء Netlify نفسه** — **Add new site > Import from Git** واختر المستودع؛ ملف `netlify.toml` يحوي الإعدادات. قد يفشل إن كانت ذاكرة أو مهلة جهاز البناء غير كافية؛ في هذه الحالة استخدم الطريقة أ.
 

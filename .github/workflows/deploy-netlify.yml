@@ -1,7 +1,6 @@
-# Build AL-BARAA on GitHub's 16 GB machine and upload the finished "out" folder to Netlify.
-# Deploys every push to main; can also be started manually from Actions.
-# Needs two repository secrets (Settings > Secrets and variables > Actions): NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID.
-name: Deploy to Netlify
+# Build AL-BARAA on GitHub's 16 GB machine and package the static site for a manual Netlify upload.
+# Runs on every push to main and can also be started manually from Actions.
+name: Build for Netlify upload
 
 on:
   push:
@@ -21,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -68,10 +67,17 @@ jobs:
         run: |
           pnpm build > build.log 2>&1 || { tail -80 build.log; exit 1; }
           echo "Pages: $(find out -name index.html | wc -l)"
-          test -f out/ads.txt && cat out/ads.txt
+          test -f out/index.html || { echo "Static export is missing out/index.html"; exit 1; }
+          test -f out/404.html || { echo "Static export is missing out/404.html"; exit 1; }
+          test -f out/ads.txt || { echo "Static export is missing out/ads.txt"; exit 1; }
+          test -f out/offline.json || { echo "Static export is missing out/offline.json"; exit 1; }
+          cat out/ads.txt
 
-      - name: Deploy to Netlify
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli@latest deploy --prod --dir=out --message "AL-BARAA $GITHUB_SHA"
+      - name: Upload Netlify site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: albaraa-netlify-build
+          path: out/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
