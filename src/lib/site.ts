@@ -14,7 +14,7 @@ export const SITE = {
   /** Short Latin and Arabic names, for places where the combined name is too long. */
   nameAr: "البراء",
   nameEn: "AL-BARAA",
-  url: env("NEXT_PUBLIC_SITE_URL", "https://albaraa.example").replace(/\/+$/, ""),
+  url: env("NEXT_PUBLIC_SITE_URL", "https://albaraa2004.netlify.app").replace(/\/+$/, ""),
   /**
    * Contact address in pieces. It is never written into page HTML: links carry `data-mail` (see mailLink) and
    * MailHandler joins the address only when one is clicked, which keeps it away from address-harvesting bots.

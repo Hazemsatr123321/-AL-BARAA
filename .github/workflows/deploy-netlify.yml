@@ -60,6 +60,7 @@ jobs:
 
       - name: Build
         env:
+          NEXT_PUBLIC_SITE_URL: https://albaraa2004.netlify.app
           NIFKIT_BUILD_CPUS: ${{ inputs.cpus || '3' }}
           NODE_OPTIONS: --max-old-space-size=8192
           NEXT_TELEMETRY_DISABLED: "1"
@@ -71,6 +72,7 @@ jobs:
           test -f out/404.html || { echo "Static export is missing out/404.html"; exit 1; }
           test -f out/ads.txt || { echo "Static export is missing out/ads.txt"; exit 1; }
           test -f out/offline.json || { echo "Static export is missing out/offline.json"; exit 1; }
+          node scripts/verify-seo-export.mjs
           cat out/ads.txt
 
       - name: Upload Netlify site artifact

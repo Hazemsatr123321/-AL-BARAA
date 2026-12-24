@@ -24,6 +24,7 @@ import BottomNav from "@/components/BottomNav";
 import SplashScreen from "@/components/SplashScreen";
 import { AdsFooter } from "@/components/ads/signage/AdsStage";
 import { stageLabels } from "@/lib/ad-labels";
+import { ADSENSE_VERIFICATION_ID } from "@/lib/ads-config";
 
 // `subsets` only picks which files are preloaded; every Inter subset stays in the CSS with its unicode-range and loads
 // when a page uses those characters. Preload just basic Latin (48 KB): latin-ext (85 KB) is only needed by Polish.
@@ -32,6 +33,7 @@ const inter = localFont({ src: "../fonts/Inter-latin.woff2", variable: "--font-i
 export const metadata = {
   title: { template: `%s | ${SITE.name}`, default: SITE.name },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" as const },
+  other: { "google-adsense-account": ADSENSE_VERIFICATION_ID },
 };
 export const viewport = {
   themeColor: [

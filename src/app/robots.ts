@@ -7,7 +7,11 @@ export const dynamic = "force-static";
 // app plumbing (the shell is also noindex), so keep crawlers off them. The sitemap is an index of per-language files.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/*/offline/", "/*/strings/", "/offline.json"] },
+    rules: [
+      { userAgent: "Googlebot", allow: "/" },
+      { userAgent: "Mediapartners-Google", allow: "/" },
+      { userAgent: "*", allow: "/", disallow: ["/*/offline/", "/*/strings/", "/offline.json"] },
+    ],
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,
   };

@@ -6,6 +6,8 @@ const env = (k: string, d = "") => process.env[k] || d;
 
 export type AdPlacement = "home_top" | "home_middle" | "category_top" | "tool_bottom";
 
+export const ADSENSE_VERIFICATION_ID = "ca-pub-7246014642137885";
+
 export type AdSenseConfig = {
   /** Master switch. false = no AdSense script and no ad units anywhere. */
   enabled: boolean;
@@ -22,7 +24,7 @@ export type AdSenseConfig = {
 
 export const ADSENSE_DEFAULTS: AdSenseConfig = {
   enabled: env("NEXT_PUBLIC_ADSENSE_ENABLED") === "true",
-  publisherId: env("NEXT_PUBLIC_ADSENSE_CLIENT", "ca-pub-7246014642137885"),
+  publisherId: env("NEXT_PUBLIC_ADSENSE_CLIENT", ADSENSE_VERIFICATION_ID),
   autoAds: env("NEXT_PUBLIC_ADSENSE_AUTO_ADS") === "true",
   manualAds: env("NEXT_PUBLIC_ADSENSE_MANUAL_ADS", "true") !== "false",
   onToolPages: false,
