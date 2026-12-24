@@ -11,8 +11,8 @@ import CategoryCard from "@/components/CategoryCard";
 import { categoryArtKeys } from "@/components/CategoryArt";
 import FeaturedToolCard, { featuredIconKeys } from "@/components/FeaturedToolCard";
 import Faq from "@/components/Faq";
-import SponsorCard, { sponsorUi } from "@/components/SponsorCard";
-import { SPONSORS } from "@/lib/sponsors";
+import { sponsorUi } from "@/lib/sponsors";
+import SponsorGrid from "@/components/SponsorGrid";
 import HeroSearch from "@/components/home/HeroSearch";
 import PasteAnything from "@/components/home/PasteAnything";
 import HomeShelf from "@/components/home/HomeShelf";
@@ -124,6 +124,26 @@ export default async function Home({ params }: P) {
 
       <HomeShelf locale={locale} favouritesLabel={m.ui.favourites} recentLabel={m.ui.cmdRecent} filesLabel={m.ui.recentFiles} />
 
+      <div id="tools" className="scroll-mt-20">
+        <section aria-labelledby="browse-cats">
+          <h2 id="browse-cats" className="mb-4 text-lg font-semibold text-text-primary">
+            {m.ui.browseCategories}
+          </h2>
+          <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORIES.map((c) => (
+              <CategoryCard key={c} href={`/${locale}/c/${c}/`} category={c} name={m.categories[c].name} desc={m.categories[c].desc} count={m.ui.toolsCount.replace("{count}", String(toolsIn(c).length))} sprite />
+            ))}
+          </div>
+        </section>
+
+        <section className="pt-10" aria-labelledby="all-tools">
+          <h2 id="all-tools" className="mb-1 text-lg font-semibold text-text-primary">
+            {m.ui.allTools}
+          </h2>
+          <ToolDirectory groups={groups} tagNames={tagNames} ui={m.ui} cardUi={cardUiOf(m)} locale={locale} iconKeys={[...CATEGORIES.flatMap((c) => categoryArtKeys(c)), ...POPULAR.flatMap((t) => featuredIconKeys(t.slug, t.category)), ...startTaskIconKeys()]} />
+        </section>
+      </div>
+
       <section aria-labelledby="popular">
         <h2 id="popular" className="mb-4 text-lg font-semibold text-text-primary">
           {m.ui.mostPopular}
@@ -150,30 +170,7 @@ export default async function Home({ params }: P) {
             {m.ui.becomeSponsor}
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {SPONSORS.map((s) => (
-            <SponsorCard key={s.id} sponsor={s} ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="home" />
-          ))}
-          <SponsorCard sponsor={null} ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="home" />
-        </div>
-      </section>
-
-      <section className="pt-14" aria-labelledby="browse-cats">
-        <h2 id="browse-cats" className="mb-4 text-lg font-semibold text-text-primary">
-          {m.ui.browseCategories}
-        </h2>
-        <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((c) => (
-            <CategoryCard key={c} href={`/${locale}/c/${c}/`} category={c} name={m.categories[c].name} desc={m.categories[c].desc} count={m.ui.toolsCount.replace("{count}", String(toolsIn(c).length))} sprite />
-          ))}
-        </div>
-      </section>
-
-      <section className="pt-14" aria-labelledby="all-tools">
-        <h2 id="all-tools" className="mb-1 text-lg font-semibold text-text-primary">
-          {m.ui.allTools}
-        </h2>
-        <ToolDirectory groups={groups} tagNames={tagNames} ui={m.ui} cardUi={cardUiOf(m)} locale={locale} iconKeys={[...CATEGORIES.flatMap((c) => categoryArtKeys(c)), ...POPULAR.flatMap((t) => featuredIconKeys(t.slug, t.category)), ...startTaskIconKeys()]} />
+        <SponsorGrid ui={sponsorUi(m.ui as unknown as Record<string, string>)} placement="home" includeOpen />
       </section>
 
       <Faq title={m.ui.faqTitle} items={faq} id="home-faq" />

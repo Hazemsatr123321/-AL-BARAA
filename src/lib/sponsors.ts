@@ -4,12 +4,19 @@
 import type { Category } from "@/lib/tools";
 import { mailLink } from "./mail";
 
-export type Sponsor = { id: "foxreach" | "buildberg"; name: string; url: string; logo: string; categories: Category[] };
+export type Sponsor = { id: string; name: string; url: string; logo: string; categories: Category[] };
+export type SponsorUi = { sponsored: string; openTitle: string; openBody: string; openCta: string; tagline: Record<string, string> };
 
 export const SPONSORS: Sponsor[] = [
   { id: "foxreach", name: "FoxReach", url: "https://foxreach.io/", logo: "/sponsors/foxreach.svg", categories: ["social", "business", "text", "media"] },
   { id: "buildberg", name: "Buildberg", url: "https://buildberg.co/", logo: "/sponsors/buildberg.svg", categories: ["developer", "data", "files", "utilities", "pdf", "security"] },
 ];
+
+export function activeSponsors(value: unknown, sponsors: Sponsor[] = SPONSORS): Sponsor[] {
+  if (!Array.isArray(value) || !value.every((id): id is string => typeof id === "string")) return sponsors;
+  const active = new Set(value);
+  return sponsors.filter((sponsor) => active.has(sponsor.id));
+}
 
 export type Placement = "home" | "category" | "tool" | "sponsor-page";
 
@@ -26,6 +33,16 @@ export function sponsorHref(s: Sponsor, placement: Placement, detail?: string) {
 /** Email link props for an open slot, with the placement in the subject so bids say which spot they want. */
 export function bidLink(locale: string, placement: Placement, detail?: string) {
   return mailLink(locale, `AL-BARAA sponsorship: ${placement}${detail ? ` (${detail})` : ""}`);
+}
+
+export function sponsorUi(ui: Record<string, string>): SponsorUi {
+  return {
+    sponsored: ui.sponsored,
+    openTitle: ui.sponsorOpenTitle,
+    openBody: ui.sponsorOpenBody,
+    openCta: ui.sponsorOpenCta,
+    tagline: { foxreach: ui.sponsor_foxreach, buildberg: ui.sponsor_buildberg },
+  };
 }
 
 function hash(s: string) {

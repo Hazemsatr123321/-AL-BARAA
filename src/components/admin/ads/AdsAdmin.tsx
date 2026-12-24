@@ -7,9 +7,10 @@ import AdEditor, { blankAd } from "./AdEditor";
 import PlaylistsTab from "./PlaylistsTab";
 import DisplayTab from "./DisplayTab";
 import ReportsTab from "./ReportsTab";
+import SponsorsTab from "./SponsorsTab";
 import { removeByUrl } from "./media";
 
-const TABS = [["ads", "الإعلانات"], ["playlists", "قوائم التشغيل"], ["display", "نمط العرض والمعاينة"], ["reports", "التقارير"]] as const;
+const TABS = [["ads", "الإعلانات"], ["playlists", "قوائم التشغيل"], ["display", "نمط العرض والمعاينة"], ["sponsors", "الرعاة"], ["reports", "التقارير"]] as const;
 type Filter = "all" | "live" | "draft" | "scheduled" | "expired" | "archived";
 
 export function adState(a: Ad, now = Date.now()): Filter {
@@ -84,6 +85,7 @@ export default function AdsAdmin({ sb, me }: PanelProps) {
       ) : null}
       {tab === "playlists" ? <PlaylistsTab sb={sb} me={me} ads={ads} /> : null}
       {tab === "display" ? <DisplayTab sb={sb} me={me} ads={ads} /> : null}
+      {tab === "sponsors" ? <SponsorsTab sb={sb} /> : null}
       {tab === "reports" ? <ReportsTab sb={sb} me={me} /> : null}
     </div>
   );

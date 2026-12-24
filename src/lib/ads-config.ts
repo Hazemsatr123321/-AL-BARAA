@@ -35,4 +35,4 @@ export const ADSENSE_DEFAULTS: AdSenseConfig = {
   },
 };
 
-export const ADSENSE_SCRIPT_SRC = (client: string) => `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+export const ADSENSE_SCRIPT_SRC = (client: string) => `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;

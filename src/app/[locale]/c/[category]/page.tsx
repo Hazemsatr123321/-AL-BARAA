@@ -12,8 +12,8 @@ import FeaturedToolCard, { featuredIconKeys } from "@/components/FeaturedToolCar
 import CategoryBadge from "@/components/CategoryBadge";
 import CategoryArt, { categoryArtKeys } from "@/components/CategoryArt";
 import CategoryCard from "@/components/CategoryCard";
-import SponsorCard, { sponsorUi } from "@/components/SponsorCard";
-import { sponsorForCategory } from "@/lib/sponsors";
+import SponsorCard from "@/components/SponsorCard";
+import { sponsorForCategory, sponsorUi } from "@/lib/sponsors";
 import { SITE } from "@/lib/site";
 import { ChevronRight, Gift, Lock, UserX } from "@/components/icons";
 

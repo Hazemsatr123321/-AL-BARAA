@@ -1,11 +1,40 @@
-import { ADSENSE_DEFAULTS, ADSENSE_SCRIPT_SRC } from "@/lib/ads-config";
+"use client";
+import { useEffect, useState } from "react";
+import { ADSENSE_DEFAULTS, ADSENSE_SCRIPT_SRC, type AdSenseConfig } from "@/lib/ads-config";
+import { remoteSettings } from "@/lib/remote-settings";
 
-/**
- * The ONE place the Google AdSense script is loaded (rendered once, in the locale layout's <head>).
- * Nothing is rendered while NEXT_PUBLIC_ADSENSE_ENABLED is not "true", so a site that is not yet published or approved
- * loads no Google code at all. Ad units (AdUnit.tsx) never add this script themselves.
- */
+function merge(over: unknown): AdSenseConfig {
+  if (!over || typeof over !== "object") return ADSENSE_DEFAULTS;
+  const value = over as Partial<AdSenseConfig>;
+  return {
+    ...ADSENSE_DEFAULTS,
+    ...value,
+    units: { ...ADSENSE_DEFAULTS.units, ...value.units },
+  };
+}
+
+/** Loads the single AdSense script after runtime settings explicitly enable it. */
 export default function AdSenseScript() {
-  if (!ADSENSE_DEFAULTS.enabled || !ADSENSE_DEFAULTS.publisherId) return null;
-  return <script async src={ADSENSE_SCRIPT_SRC(ADSENSE_DEFAULTS.publisherId)} crossOrigin="anonymous" />;
+  const [cfg, setCfg] = useState(ADSENSE_DEFAULTS);
+
+  useEffect(() => {
+    let alive = true;
+    remoteSettings().then((settings) => {
+      if (alive) setCfg(merge(settings.ads));
+    });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!cfg.enabled || !/^ca-pub-\d+$/.test(cfg.publisherId)) return;
+    if (document.getElementById("albaraa-adsense")) return;
+    const script = document.createElement("script");
+    script.id = "albaraa-adsense";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.src = ADSENSE_SCRIPT_SRC(cfg.publisherId);
+    document.head.appendChild(script);
+  }, [cfg.enabled, cfg.publisherId]);
+
+  return null;
 }

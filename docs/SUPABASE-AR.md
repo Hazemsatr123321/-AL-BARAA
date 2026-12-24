@@ -2,10 +2,10 @@
 
 - **Project URL** و**Publishable key** موجودان في `.env.production`. هذان مفتاحان عامّان مصمَّمان للواجهة الأمامية، وحماية البيانات تتم بسياسات Row Level Security داخل قاعدة البيانات.
 - **لا يوجد** Service Role Key في أي ملف ولا يحتاجه الموقع. لا تضعه في أي مكان يصل إليه المتصفح.
-- الملفات: `supabase/migrations/001_core.sql` (الإدارة والصفحات والإعدادات والإحصاءات والرسائل) و`002_ads_signage.sql` (نظام الإعلانات). الملف `all-in-one.sql` هو الاثنان معاً.
+- الملفات: `supabase/migrations/001_core.sql` (الإدارة والصفحات والإعدادات والإحصاءات والرسائل)، و`002_ads_signage.sql` (نظام الإعلانات)، و`003_ads_runtime_settings.sql` (صلاحيات نشر إعلانات لوحة التحكم وإدارة ظهور الرعاة). شغّل الترحيلات بالترتيب؛ الملف `all-in-one.sql` يتضمن المخطط الكامل.
 
 ## الجداول الرئيسية
-`admin_users` (المديرون) · `site_settings` (الإعدادات، منها `ad_display` و`notice` و`ads`) · `site_pages` (نصوص الصفحات) · `partner_ads` · `ad_playlists` · `ad_playlist_items` · `ad_stats_daily` · `ad_events` (للتخلص من التكرار فقط، تُحذف خلال 48 ساعة) · `tool_overrides` · `office_templates` · `site_events` (الزيارات) · `contact_messages` · `audit_log`.
+`admin_users` (المديرون) · `site_settings` (الإعدادات، منها `ad_display` و`notice` و`ads` و`sponsors`) · `site_pages` (نصوص الصفحات) · `partner_ads` · `ad_playlists` · `ad_playlist_items` · `ad_stats_daily` · `ad_events` (للتخلص من التكرار فقط، تُحذف خلال 48 ساعة) · `tool_overrides` · `office_templates` · `site_events` (الزيارات) · `contact_messages` · `audit_log`.
 
 ## ما يستطيعه الزائر (دور anon) فقط
 قراءة الإعلانات الفعّالة ضمن مدتها وحالتها «جاهز»، وقراءة الإعدادات العامة وقوائم التشغيل الفعّالة ونصوص الصفحات المنشورة، واستدعاء 3 دوال: `track_event` و`ad_event` و`submit_contact`. لا يستطيع الكتابة في أي جدول مباشرة ولا قراءة المديرين أو الرسائل أو الأحداث الخام.

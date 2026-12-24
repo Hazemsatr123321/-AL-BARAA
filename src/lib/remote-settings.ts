@@ -5,11 +5,11 @@ import { sbSelect } from "./supabase-public";
 
 type Row = { key: string; value: unknown };
 const TTL = 5 * 60 * 1000;
-let mem: Promise<Record<string, unknown>> | null = null;
+let mem: { expiresAt: number; promise: Promise<Record<string, unknown>> } | null = null;
 
 export function remoteSettings(): Promise<Record<string, unknown>> {
-  if (mem) return mem;
-  mem = (async () => {
+  if (mem && mem.expiresAt > Date.now()) return mem.promise;
+  const promise = (async () => {
     try {
       const c = sessionStorage.getItem("albaraa:settings");
       if (c) {
@@ -25,5 +25,13 @@ export function remoteSettings(): Promise<Record<string, unknown>> {
     } catch {}
     return out;
   })();
-  return mem;
+  mem = { expiresAt: Date.now() + TTL, promise };
+  return promise;
+}
+
+export function clearRemoteSettings() {
+  mem = null;
+  try {
+    sessionStorage.removeItem("albaraa:settings");
+  } catch {}
 }

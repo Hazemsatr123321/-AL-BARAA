@@ -3,9 +3,9 @@ import { getMessages } from "@/lib/messages";
 import { seo } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
-import { SPONSORS, bidLink } from "@/lib/sponsors";
+import { bidLink, sponsorUi } from "@/lib/sponsors";
 import { mailLink } from "@/lib/mail";
-import SponsorCard, { sponsorUi } from "@/components/SponsorCard";
+import SponsorGrid from "@/components/SponsorGrid";
 import { LayoutDashboard, LayoutGrid, Wrench, LayoutList, Mail } from "@/components/icons";
 
 type P = { params: Promise<{ locale: string }> };
@@ -54,11 +54,7 @@ export default async function SponsorPage({ params }: P) {
 
       <section className="pt-4" aria-labelledby="current">
         <h2 id="current" className="mb-3 text-base font-semibold text-text-primary">{m.ui.sponsorPageCurrent}</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {SPONSORS.map((s) => (
-            <SponsorCard key={s.id} sponsor={s} ui={ui} placement="sponsor-page" />
-          ))}
-        </div>
+        <SponsorGrid ui={ui} placement="sponsor-page" />
       </section>
 
       <section className="pt-10" aria-labelledby="slots">

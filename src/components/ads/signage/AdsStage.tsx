@@ -28,12 +28,14 @@ export function AdsStage({ labels, preview }: { labels: StageLabels; preview?: A
   const screen = d.display.mode === "screen" ? screenAds(d) : [];
   if (!tiles.length && !screen.length) return null;
   return (
-    <section aria-labelledby="ads-stage" className="pt-6 sm:pt-8">
+    <section aria-labelledby="ads-stage" className="mt-7 overflow-hidden rounded-3xl border border-border bg-surface-card p-3 shadow-card sm:mt-9 sm:p-5">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="ads-stage" className="text-lg font-semibold text-text-primary">{labels.section}</h2>
-        <p className="text-[12px] text-text-tertiary">{labels.sub}</p>
+        <h2 id="ads-stage" className="text-base font-semibold text-text-primary sm:text-lg">{labels.section}</h2>
+        <p className="text-[11px] text-text-tertiary sm:text-xs">{labels.sub}</p>
       </div>
-      {d.display.mode === "tiles" ? <AdTiles ads={tiles} display={d.display} t={labels} preview={!!preview} /> : <VideoScreen ads={screen} display={d.display} loop={d.playlist ? d.playlist.loop : d.display.screen.loop} t={labels} preview={!!preview} playlistId={d.playlist?.id ?? null} />}
+      <div className="rounded-2xl bg-surface-section/60 p-1.5 sm:p-3">
+        {d.display.mode === "tiles" ? <AdTiles ads={tiles} display={d.display} t={labels} preview={!!preview} /> : <VideoScreen ads={screen} display={d.display} loop={d.playlist ? d.playlist.loop : d.display.screen.loop} t={labels} preview={!!preview} playlistId={d.playlist?.id ?? null} />}
+      </div>
     </section>
   );
 }

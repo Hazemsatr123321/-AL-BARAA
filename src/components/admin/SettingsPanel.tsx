@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ADSENSE_DEFAULTS } from "@/lib/ads-config";
+import { clearRemoteSettings } from "@/lib/remote-settings";
 import type { PanelProps } from "./AdminApp";
 import { btnCls, Card, Field, inputCls, Msg } from "./ui";
 
-type AdsCfg = { autoAds: boolean; manualAds: boolean; onToolPages: boolean; publisherId: string; units: Record<string, { name: string; slot: string; enabled: boolean }> };
-const base: AdsCfg = { autoAds: ADSENSE_DEFAULTS.autoAds, manualAds: ADSENSE_DEFAULTS.manualAds, onToolPages: false, publisherId: ADSENSE_DEFAULTS.publisherId, units: { ...ADSENSE_DEFAULTS.units } };
+type AdsCfg = { enabled: boolean; autoAds: boolean; manualAds: boolean; onToolPages: boolean; publisherId: string; units: Record<string, { name: string; slot: string; enabled: boolean }> };
+const base: AdsCfg = { enabled: ADSENSE_DEFAULTS.enabled, autoAds: ADSENSE_DEFAULTS.autoAds, manualAds: ADSENSE_DEFAULTS.manualAds, onToolPages: false, publisherId: ADSENSE_DEFAULTS.publisherId, units: { ...ADSENSE_DEFAULTS.units } };
 
 /**
  * Google AdSense runtime settings (site_settings key `ads`) + a raw editor for any other key.
- * The master switch is the BUILD variable NEXT_PUBLIC_ADSENSE_ENABLED: while it is not "true" no Google script is in the page at all.
+ * The admin can enable the runtime configuration without rebuilding the site.
  */
 export default function SettingsPanel({ sb }: PanelProps) {
   const [ads, setAds] = useState<AdsCfg>(base); const [msg, setMsg] = useState<{ k: "ok" | "err"; t: string } | null>(null);
@@ -19,15 +20,17 @@ export default function SettingsPanel({ sb }: PanelProps) {
   const unit = (id: string, f: "slot" | "name" | "enabled", v: string | boolean) => setAds((a) => ({ ...a, units: { ...a.units, [id]: { ...a.units[id], [f]: v } } }));
   async function saveKey(k: string, value: unknown, isPublic = true) {
     const { error } = await sb.from("site_settings").upsert({ key: k, value, is_public: isPublic, updated_at: new Date().toISOString() });
+    if (!error) clearRemoteSettings();
     setMsg(error ? { k: "err", t: error.message } : { k: "ok", t: "تم الحفظ." }); void refreshKeys();
   }
   return (
     <div className="grid gap-4">
       {msg ? <Msg kind={msg.k}>{msg.t}</Msg> : null}
       <Card title="إعدادات Google AdSense">
-        <p className="mb-3 text-[13px] text-text-secondary">حالة التحميل في هذا البناء: <b>{ADSENSE_DEFAULTS.enabled ? "مفعّل" : "معطّل"}</b> (يتحكم بها المتغيّر NEXT_PUBLIC_ADSENSE_ENABLED في Netlify؛ لا يُحمَّل أي سكربت من Google حتى تفعّله وتعيد النشر).</p>
+        <p className="mb-3 text-[13px] text-text-secondary">تُطبّق هذه الإعدادات مباشرة من لوحة التحكم. فعّل Google AdSense فقط بعد اعتماد الموقع وإعداد حسابك.</p>
         <div className="grid max-w-3xl gap-3">
           <Field label="معرّف الناشر (Publisher ID)"><input className={inputCls} dir="ltr" value={ads.publisherId} onChange={(e) => setAds({ ...ads, publisherId: e.target.value })} /></Field>
+          <label className="flex items-center gap-2 text-[14px] font-medium"><input type="checkbox" checked={ads.enabled} onChange={(e) => setAds({ ...ads, enabled: e.target.checked })} /> تفعيل تحميل Google AdSense على المنصة</label>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={ads.manualAds} onChange={(e) => setAds({ ...ads, manualAds: e.target.checked })} /> تفعيل الإعلانات اليدوية (الوحدات أدناه)</label>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={ads.autoAds} onChange={(e) => setAds({ ...ads, autoAds: e.target.checked })} /> Auto Ads (يتطلب تفعيلها أيضاً من لوحة AdSense)</label>
           <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={ads.onToolPages} onChange={(e) => setAds({ ...ads, onToolPages: e.target.checked })} /> السماح بالإعلانات في صفحات الأدوات (غير مفضّل: قرب أزرار رفع وتنزيل الملفات)</label>

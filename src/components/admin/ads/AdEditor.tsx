@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Ad } from "@/lib/ad-signage";
+import { mergeDisplay } from "@/lib/ad-signage";
 import AdCard from "@/components/ads/signage/AdCard";
 import "@/components/ads/signage/signage.css";
 import { btn2Cls, btnCls, Card, Field, fromLocalInput, inputCls, Msg, toLocalInput } from "../ui";
@@ -64,6 +65,15 @@ export default function AdEditor({ sb, initial, onSaved, onCancel }: { sb: Supab
     const nul = (s: string | null) => (s && s.trim() ? s.trim() : null);
     const payload = { ...rest, description: nul(rest.description), poster_url: nul(rest.poster_url), logo_url: nul(rest.logo_url), cta_text: nul(rest.cta_text), cta_url: nul(rest.cta_url), active: publish ?? rest.active };
     setBusy("جارٍ الحفظ…");
+    if (publish) {
+      const { data, error } = await sb.from("site_settings").select("value").eq("key", "ad_display").maybeSingle();
+      if (error) { setBusy(""); return fail(new Error(`تعذر تحميل إعداد العرض: ${error.message}`)); }
+      const display = mergeDisplay(data?.value);
+      if (!display.enabled) {
+        const { error: settingError } = await sb.from("site_settings").upsert({ key: "ad_display", value: { ...display, enabled: true }, is_public: true, updated_at: new Date().toISOString() });
+        if (settingError) { setBusy(""); return fail(new Error(`تعذر تفعيل قسم الإعلانات: ${settingError.message}`)); }
+      }
+    }
     const { error } = id ? await sb.from("partner_ads").update(payload).eq("id", id) : await sb.from("partner_ads").insert(payload);
     setBusy("");
     if (error) return fail(error); onSaved();

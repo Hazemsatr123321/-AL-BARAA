@@ -165,8 +165,8 @@ create policy admin_self_read on public.admin_users for select to authenticated 
 drop policy if exists settings_public_read on public.site_settings;
 create policy settings_public_read on public.site_settings for select to anon, authenticated using (is_public or public.has_perm('settings'));
 drop policy if exists settings_write on public.site_settings;
-create policy settings_write on public.site_settings for all to authenticated using (public.has_perm('settings') or (key = 'notice' and public.has_perm('notice')) or (key = 'ads' and public.has_perm('ads')))
-  with check (public.has_perm('settings') or (key = 'notice' and public.has_perm('notice')) or (key = 'ads' and public.has_perm('ads')));
+create policy settings_write on public.site_settings for all to authenticated using (public.has_perm('settings') or (key = 'notice' and public.has_perm('notice')) or (key in ('ads','ad_display','sponsors') and public.has_perm('ads')))
+  with check (public.has_perm('settings') or (key = 'notice' and public.has_perm('notice')) or (key in ('ads','ad_display','sponsors') and public.has_perm('ads')));
 
 drop policy if exists pages_public_read on public.site_pages;
 create policy pages_public_read on public.site_pages for select to anon, authenticated using (published or public.has_perm('pages'));

@@ -16,15 +16,20 @@ const Ico = ({ d }: { d: string }) => <svg width="22" height="22" viewBox="0 0 2
 export default function BottomNav({ locale, t }: { locale: string; t: Labels }) {
   const path = usePathname() || "";
   const at = (seg: string) => path === `/${locale}${seg}` || path === `/${locale}${seg}/`;
-  const item = "flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-medium transition-colors focus-visible:shadow-focus focus-visible:outline-none";
-  const on = "text-brand-primary", off = "text-text-secondary";
+  const item = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1 text-[10px] font-medium transition-colors focus-visible:shadow-focus focus-visible:outline-none";
+  const on = "bg-brand-primary/10 text-brand-primary-ink", off = "text-text-secondary hover:bg-surface-section hover:text-text-primary";
+  const icon = (active: boolean, d: string) => (
+    <span className={`grid h-8 w-10 place-items-center rounded-full transition-colors ${active ? "text-brand-primary" : ""}`}>
+      <Ico d={d} />
+    </span>
+  );
   return (
-    <nav aria-label={t.label} className="zen-hide fixed inset-x-3 z-40 md:hidden" style={{ bottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-white/30 bg-surface-card/65 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,.18)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10">
-        <Link href={`/${locale}/`} aria-current={at("") ? "page" : undefined} className={`${item} ${at("") ? on : off}`}><Ico d={P.home} />{t.home}</Link>
-        <button type="button" onClick={() => openPalette()} className={`${item} ${off}`}><Ico d={P.search} />{t.search}</button>
-        <Link href={`/${locale}/bookmarks/`} aria-current={at("/bookmarks") ? "page" : undefined} className={`${item} ${at("/bookmarks") ? on : off}`}><Ico d={P.star} />{t.favourites}</Link>
-        <Link href={`/${locale}/settings/`} aria-current={at("/settings") ? "page" : undefined} className={`${item} ${at("/settings") ? on : off}`}><Ico d={P.gear} />{t.settings}</Link>
+    <nav aria-label={t.label} className="zen-hide fixed inset-x-3 z-40 md:hidden" style={{ bottom: "max(10px, env(safe-area-inset-bottom))" }}>
+      <div className="mx-auto flex max-w-md items-center gap-1 rounded-[26px] border border-border/80 bg-surface-page/90 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,.14)] backdrop-blur-xl">
+        <Link href={`/${locale}/`} aria-current={at("") ? "page" : undefined} className={`${item} ${at("") ? on : off}`}>{icon(at(""), P.home)}{t.home}</Link>
+        <button type="button" onClick={() => openPalette()} className={`${item} ${off}`}>{icon(false, P.search)}{t.search}</button>
+        <Link href={`/${locale}/bookmarks/`} aria-current={at("/bookmarks") ? "page" : undefined} className={`${item} ${at("/bookmarks") ? on : off}`}>{icon(at("/bookmarks"), P.star)}{t.favourites}</Link>
+        <Link href={`/${locale}/settings/`} aria-current={at("/settings") ? "page" : undefined} className={`${item} ${at("/settings") ? on : off}`}>{icon(at("/settings"), P.gear)}{t.settings}</Link>
       </div>
     </nav>
   );
