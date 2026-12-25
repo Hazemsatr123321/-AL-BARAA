@@ -1,5 +1,6 @@
 import { parseCinemaTemplate } from "./schema";
-import type { CinemaAsset, CinemaProject, CinemaTemplate } from "./types";
+import { normalizeCinemaProject } from "./timeline";
+import type { CinemaAsset, CinemaClip, CinemaProject, CinemaTemplate, CinemaTrack } from "./types";
 
 const DATABASE = "albaraa-cinema";
 const VERSION = 1;
@@ -37,7 +38,8 @@ export function saveCinemaProject(project: CinemaProject): Promise<IDBValidKey> 
 }
 
 export function listCinemaProjects(): Promise<CinemaProject[]> {
-  return requestResult("projects", "readonly", (store) => store.getAll());
+  return requestResult<CinemaProject[]>("projects", "readonly", (store) => store.getAll())
+    .then((projects) => projects.map(normalizeCinemaProject));
 }
 
 export function deleteCinemaProject(id: string): Promise<undefined> {
@@ -79,7 +81,10 @@ export async function importProjectFile(file: File): Promise<CinemaProject> {
     !["16:9", "9:16", "1:1", "4:5"].includes(String(candidate.ratio)) ||
     (candidate.audioVolume !== undefined && (typeof candidate.audioVolume !== "number" || candidate.audioVolume < 0 || candidate.audioVolume > 1)) ||
     !Array.isArray(candidate.scenes) ||
-    !Array.isArray(candidate.assets)
+    candidate.scenes.length === 0 ||
+    !Array.isArray(candidate.assets) ||
+    (candidate.tracks !== undefined && !Array.isArray(candidate.tracks)) ||
+    (candidate.clips !== undefined && !Array.isArray(candidate.clips))
   ) throw new Error("بيانات المشروع غير مكتملة أو غير صالحة.");
 
   const assets: CinemaAsset[] = candidate.assets.map((asset): CinemaAsset => {
@@ -96,26 +101,117 @@ export async function importProjectFile(file: File): Promise<CinemaProject> {
       typeof scene.headline !== "string" || typeof scene.caption !== "string" ||
       !isHexColor(scene.background) || !isHexColor(scene.accent) ||
       !["zoom-in", "pan-left", "pan-right", "none"].includes(String(scene.effect)) ||
+      (scene.transition !== undefined && !["crossfade", "cut", "wipe-left", "wipe-right"].includes(String(scene.transition))) ||
+      (scene.transitionDuration !== undefined &&
+        (typeof scene.transitionDuration !== "number" || !Number.isFinite(scene.transitionDuration) || scene.transitionDuration < 0)) ||
       (scene.assetId !== undefined && (typeof scene.assetId !== "string" || !assetIds.has(scene.assetId)))
     ) throw new Error("إحدى مشاهد المشروع غير صالحة.");
     return {
       id: scene.id, duration: scene.duration, headline: scene.headline, caption: scene.caption,
       background: scene.background, accent: scene.accent, effect: scene.effect as CinemaProject["scenes"][number]["effect"],
+      ...(typeof scene.transition === "string" ? { transition: scene.transition as CinemaProject["scenes"][number]["transition"] } : {}),
+      ...(typeof scene.transitionDuration === "number" ? { transitionDuration: scene.transitionDuration } : {}),
       ...(typeof scene.assetId === "string" ? { assetId: scene.assetId } : {}),
     };
   });
-  return {
+  const tracks: CinemaTrack[] = (candidate.tracks ?? []).map((track): CinemaTrack => {
+    if (!isRecord(track) ||     typeof track.id !== "string" || track.id.length > 120 || typeof track.name !== "string" || track.name.length > 200 ||
+      !["video", "image", "text", "logo", "audio"].includes(String(track.kind)) ||
+      typeof track.muted !== "boolean" || typeof track.volume !== "number" || track.volume < 0 || track.volume > 1
+    ) throw new Error("إحدى مسارات المشروع غير صالحة.");
+    return { id: track.id, name: track.name, kind: track.kind as CinemaTrack["kind"], muted: track.muted, volume: track.volume };
+  });
+  const trackIds = new Set(tracks.map((track) => track.id));
+  const clips: CinemaClip[] = (candidate.clips ?? []).map((clip): CinemaClip => {
+    if (!isRecord(clip) || typeof clip.id !== "string" || typeof clip.trackId !== "string" || !trackIds.has(clip.trackId) ||
+      typeof clip.start !== "number" || !Number.isFinite(clip.start) || clip.start < 0 ||
+      typeof clip.duration !== "number" || !Number.isFinite(clip.duration) || clip.duration < 0.1
+    ) throw new Error("إحدى مقاطع المشروع غير صالحة.");
+    if (clip.assetId !== undefined && (typeof clip.assetId !== "string" || !assetIds.has(clip.assetId))) {
+      throw new Error("أحد مقاطع المشروع يشير إلى ملف غير موجود.");
+    }
+    const numeric = ["sourceStart", "sourceDuration", "speed", "x", "y", "width", "height", "opacity", "fadeIn", "fadeOut", "volume"] as const;
+    for (const key of numeric) {
+      const value = clip[key];
+      if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0)) {
+        throw new Error("تحتوي إعدادات أحد مقاطع المشروع على قيمة رقمية غير صالحة.");
+      }
+    }
+    if (clip.speed !== undefined && (Number(clip.speed) < 0.25 || Number(clip.speed) > 4)) throw new Error("سرعة المقطع خارج النطاق المسموح.");
+    if (clip.volume !== undefined && Number(clip.volume) > 1) throw new Error("مستوى صوت المقطع غير صالح.");
+    if (clip.opacity !== undefined && Number(clip.opacity) > 1) throw new Error("شفافية المقطع غير صالحة.");
+    if (clip.x !== undefined && Number(clip.x) > 1 || clip.y !== undefined && Number(clip.y) > 1 ||
+      clip.width !== undefined && Number(clip.width) > 1 || clip.height !== undefined && Number(clip.height) > 1) {
+      throw new Error("أبعاد المقطع أو موضعه غير صالحة.");
+    }
+    if (clip.muted !== undefined && typeof clip.muted !== "boolean") throw new Error("حالة كتم المقطع غير صالحة.");
+    if (clip.text !== undefined && typeof clip.text !== "string") throw new Error("نص المقطع غير صالح.");
+    if (clip.color !== undefined && !isHexColor(clip.color)) throw new Error("لون المقطع غير صالح.");
+    const track = tracks.find((item) => item.id === clip.trackId)!;
+    if (track.kind === "text" ? typeof clip.text !== "string" : typeof clip.assetId !== "string") {
+      throw new Error("نوع المقطع لا يتوافق مع مساره.");
+    }
+    if (track.kind !== "text") {
+      const assetType = assets.find((asset) => asset.id === clip.assetId)?.type ?? "";
+      const compatible = track.kind === "video" ? assetType.startsWith("video/")
+        : track.kind === "audio" ? assetType.startsWith("audio/")
+          : assetType.startsWith("image/");
+      if (!compatible) throw new Error("نوع الملف لا يتوافق مع المسار.");
+    }
+    const numberValue = (key: typeof numeric[number]) => typeof clip[key] === "number" ? clip[key] as number : undefined;
+    return {
+      id: clip.id, trackId: clip.trackId, start: clip.start, duration: clip.duration,
+      ...(typeof clip.assetId === "string" ? { assetId: clip.assetId } : {}),
+      sourceStart: numberValue("sourceStart"),
+      sourceDuration: numberValue("sourceDuration"),
+      speed: numberValue("speed"),
+      x: numberValue("x"),
+      y: numberValue("y"),
+      width: numberValue("width"),
+      height: numberValue("height"),
+      opacity: numberValue("opacity"),
+      fadeIn: numberValue("fadeIn"),
+      fadeOut: numberValue("fadeOut"),
+      volume: numberValue("volume"),
+      ...(typeof clip.muted === "boolean" ? { muted: clip.muted } : {}),
+      ...(typeof clip.text === "string" ? { text: clip.text } : {}),
+      ...(typeof clip.color === "string" ? { color: clip.color } : {}),
+    };
+  });
+  const audioAssetId = candidate.audioAssetId;
+  if (audioAssetId !== undefined && (typeof audioAssetId !== "string" || !assetIds.has(audioAssetId))) {
+    throw new Error("ملف الصوت المرتبط بالمشروع غير موجود.");
+  }
+  let exportSettings: CinemaProject["exportSettings"];
+  if (candidate.exportSettings !== undefined) {
+    if (!isRecord(candidate.exportSettings) ||
+      !["720p", "1080p", "1440p", "4K"].includes(String(candidate.exportSettings.resolution)) ||
+      ![24, 25, 30, 60].includes(Number(candidate.exportSettings.frameRate)) ||
+      typeof candidate.exportSettings.bitrate !== "number" || candidate.exportSettings.bitrate < 500_000 || candidate.exportSettings.bitrate > 50_000_000 ||
+      !["webm", "mp4"].includes(String(candidate.exportSettings.format))
+    ) throw new Error("إعدادات تصدير الفيديو غير صالحة.");
+    exportSettings = {
+      resolution: candidate.exportSettings.resolution as NonNullable<CinemaProject["exportSettings"]>["resolution"],
+      frameRate: Number(candidate.exportSettings.frameRate),
+      bitrate: Number(candidate.exportSettings.bitrate),
+      format: candidate.exportSettings.format as NonNullable<CinemaProject["exportSettings"]>["format"],
+    };
+  }
+  return normalizeCinemaProject({
     version: 1,
     id: crypto.randomUUID(),
     name: candidate.name,
     ratio: candidate.ratio as CinemaProject["ratio"],
     scenes,
     assets,
+    tracks,
+    clips,
     audioVolume: typeof candidate.audioVolume === "number" ? candidate.audioVolume : 0.75,
-    ...(typeof candidate.audioAssetId === "string" && assetIds.has(candidate.audioAssetId) ? { audioAssetId: candidate.audioAssetId } : {}),
+    ...(typeof audioAssetId === "string" ? { audioAssetId } : {}),
+    ...(exportSettings ? { exportSettings } : {}),
     ...(typeof candidate.fontFamily === "string" ? { fontFamily: candidate.fontFamily } : {}),
     updatedAt: Date.now(),
-  };
+  });
 }
 
 export function exportTemplateFile(template: CinemaTemplate): Blob {

@@ -26,6 +26,8 @@ const templateSchema = {
           background: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" },
           accent: { type: "string", pattern: "^#[0-9a-fA-F]{6}$" },
           effect: { enum: ["zoom-in", "pan-left", "pan-right", "none"] },
+          transition: { enum: ["crossfade", "cut", "wipe-left", "wipe-right"] },
+          transitionDuration: { type: "number", minimum: 0 },
         },
       },
     },

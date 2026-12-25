@@ -95,6 +95,26 @@
 .cinema-url-controls input, .cinema-settings input:not([type="color"]):not([type="file"]), .cinema-settings select {
   width: 100%; min-height: 2.4rem; padding: 0.5rem 0.65rem; border: 1px solid var(--cinema-line); border-radius: 0.6rem; background: rgb(var(--fx-surface-page)); color: rgb(var(--fx-text-primary)); font: inherit; font-size: 0.82rem;
 }
+.cinema-url-controls button:disabled, .cinema-website-selection-heading button:disabled { opacity: 0.65; cursor: wait; }
+.cinema-website-results { display: grid; gap: 0.8rem; margin: -1rem 0 2rem; padding: clamp(0.8rem, 2vw, 1.2rem); border: 1px solid var(--cinema-line); border-radius: 0.9rem; background: rgb(var(--fx-surface-card)); }
+.cinema-website-summary { display: flex; align-items: center; gap: 0.8rem; min-width: 0; }
+.cinema-website-summary > img { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 0.6rem; background: rgb(var(--fx-surface-section)); }
+.cinema-website-summary h3, .cinema-website-selection h3 { margin: 0; font-size: 0.9rem; }
+.cinema-website-summary p { margin: 0.2rem 0; color: var(--cinema-muted); font-size: 0.75rem; }
+.cinema-website-summary span { color: var(--cinema-muted); font-size: 0.68rem; overflow-wrap: anywhere; }
+.cinema-website-colors { display: flex; gap: 0.3rem; margin-inline-start: auto; }
+.cinema-website-colors i { width: 1rem; height: 1rem; border: 1px solid var(--cinema-line); border-radius: 50%; }
+.cinema-website-selection { display: grid; gap: 0.65rem; }
+.cinema-website-selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
+.cinema-website-selection-heading button { min-height: 2.3rem; padding: 0.45rem 0.7rem; border: 1px solid rgb(var(--fx-brand-primary)); border-radius: 0.6rem; background: rgb(var(--fx-brand-primary)); color: rgb(var(--fx-brand-on-primary)); font: inherit; font-size: 0.74rem; cursor: pointer; }
+.cinema-website-option { display: flex; align-items: flex-start; gap: 0.45rem; color: var(--cinema-muted); font-size: 0.73rem; line-height: 1.6; }
+.cinema-website-option input, .cinema-website-image-option input { flex: 0 0 auto; margin-top: 0.2rem; accent-color: rgb(var(--fx-brand-primary)); }
+.cinema-website-option b { color: rgb(var(--fx-text-primary)); }
+.cinema-website-image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; }
+.cinema-website-image-option { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 0.25rem; min-width: 0; padding: 0.35rem; border: 1px solid var(--cinema-line); border-radius: 0.55rem; color: var(--cinema-muted); font-size: 0.62rem; overflow-wrap: anywhere; cursor: pointer; }
+.cinema-website-image-option img { grid-column: 1 / -1; width: 100%; height: 72px; object-fit: cover; border-radius: 0.35rem; background: rgb(var(--fx-surface-section)); }
+.cinema-website-text-list { display: grid; gap: 0.4rem; padding-top: 0.45rem; border-top: 1px solid var(--cinema-line); }
+.cinema-website-text-list h4 { margin: 0 0 0.15rem; font-size: 0.75rem; }
 .cinema-section-title { margin: 1.2rem 0 0.75rem; }
 .cinema-section-title h2 { margin: 0; font-size: 1rem; font-weight: 750; }
 .cinema-section-title > span { color: var(--cinema-muted); font-size: 0.75rem; }
@@ -148,6 +168,52 @@
 .cinema-scene-select b { overflow: hidden; font-size: 0.9rem; text-overflow: ellipsis; white-space: nowrap; }
 .cinema-scene-actions { justify-content: flex-start; margin-top: 0.35rem; }
 .cinema-scene-actions button:disabled, .cinema-editor-actions button:disabled { cursor: not-allowed; opacity: 0.45; }
+.cinema-multitrack { margin-top: 1rem; }
+.cinema-timeline-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; }
+.cinema-timeline-actions button, .cinema-track-add, .cinema-clip-inspector > button {
+  display: inline-flex; min-height: 2rem; align-items: center; justify-content: center; padding: 0.35rem 0.55rem;
+  border: 1px solid var(--cinema-line); border-radius: 0.48rem; background: rgb(var(--fx-surface-card)); color: inherit;
+  font: inherit; font-size: 0.69rem; cursor: pointer;
+}
+.cinema-track-add { position: relative; overflow: hidden; }
+.cinema-track-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cinema-playhead-control { display: flex; align-items: center; gap: 0.65rem; color: var(--cinema-muted); font-size: 0.69rem; }
+.cinema-playhead-control input { flex: 1; min-width: 5rem; accent-color: rgb(var(--fx-brand-primary)); }
+.cinema-track-scroller { overflow: auto; border: 1px solid var(--cinema-line); border-radius: 0.55rem; touch-action: pan-x pan-y; }
+.cinema-track-ruler { position: relative; height: 1.7rem; background: rgb(var(--fx-surface-section)); }
+.cinema-track-ruler > button { position: absolute; top: 0; height: 1.6rem; padding: 0 0.2rem; border: 0; border-inline-start: 1px solid var(--cinema-line); background: transparent; color: var(--cinema-muted); font-size: 0.6rem; cursor: pointer; }
+.cinema-track-row { display: grid; grid-template-columns: 8rem max-content; min-height: 3rem; border-top: 1px solid var(--cinema-line); }
+.cinema-track-label { position: sticky; z-index: 3; right: 0; display: flex; width: 8rem; align-items: center; justify-content: space-between; gap: 0.25rem; padding: 0.3rem 0.45rem; border-inline-end: 1px solid var(--cinema-line); background: rgb(var(--fx-surface-card)); font-size: 0.66rem; }
+.cinema-track-label > span { display: flex; min-width: 0; align-items: center; gap: 0.35rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cinema-track-label b { color: rgb(var(--fx-brand-primary)); }
+.cinema-track-label button { border: 0; background: transparent; color: inherit; font-size: 0.7rem; cursor: pointer; }
+.cinema-track-lane { position: relative; min-height: 3rem; background-image: linear-gradient(to right, var(--cinema-line) 1px, transparent 1px); background-size: 72px 100%; }
+.cinema-timeline-clip { position: absolute; top: 0.35rem; display: flex; height: 2.25rem; align-items: center; justify-content: space-between; gap: 0.4rem; overflow: hidden; padding: 0.25rem 0.45rem; border: 1px solid rgb(var(--fx-brand-primary) / 0.5); border-radius: 0.4rem; color: rgb(var(--fx-text-primary)); text-align: right; cursor: grab; }
+.cinema-timeline-clip:active { cursor: grabbing; }
+.cinema-timeline-clip b { overflow: hidden; font-size: 0.67rem; text-overflow: ellipsis; white-space: nowrap; }
+.cinema-timeline-clip small { flex: 0 0 auto; font-size: 0.58rem; }
+.cinema-clip-video { background: rgb(var(--fx-brand-primary) / 0.23); }
+.cinema-clip-image, .cinema-clip-logo { background: rgb(91 123 148 / 0.2); }
+.cinema-clip-text { background: rgb(180 83 9 / 0.19); }
+.cinema-clip-audio { background: rgb(74 124 89 / 0.24); }
+.cinema-timeline-clip.is-selected { outline: 2px solid rgb(var(--fx-brand-primary)); outline-offset: 1px; }
+.cinema-playhead { position: absolute; z-index: 2; top: 0; bottom: 0; width: 2px; background: #dc2626; pointer-events: none; }
+.cinema-clip-inspector { display: flex; flex-wrap: wrap; align-items: end; gap: 0.55rem; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--cinema-line); }
+.cinema-clip-inspector > b { align-self: center; margin-inline-end: 0.3rem; font-size: 0.75rem; }
+.cinema-clip-inspector > label { display: grid; min-width: 5.5rem; gap: 0.2rem; color: var(--cinema-muted); font-size: 0.62rem; }
+.cinema-clip-inspector input:not([type="range"]):not([type="color"]) { width: 6rem; min-height: 1.8rem; padding: 0.25rem 0.35rem; border: 1px solid var(--cinema-line); border-radius: 0.35rem; background: rgb(var(--fx-surface-page)); color: inherit; font: inherit; font-size: 0.72rem; }
+.cinema-clip-inspector input[type="range"] { width: 6rem; accent-color: rgb(var(--fx-brand-primary)); }
+.cinema-clip-inspector input[type="color"] { width: 3rem; height: 1.8rem; border: 0; background: transparent; }
+.cinema-clip-inspector .cinema-check { display: flex; align-items: center; gap: 0.3rem; }
+.cinema-export-settings { margin-top: 0.8rem; padding: 0.9rem; border: 1px solid var(--cinema-line); border-radius: 0.9rem; background: rgb(var(--fx-surface-card)); }
+.cinema-export-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem; }
+.cinema-export-fields > label:not(.cinema-check) { display: grid; min-width: 7.5rem; gap: 0.3rem; color: var(--cinema-muted); font-size: 0.7rem; }
+.cinema-export-fields select { min-height: 2rem; padding: 0.35rem; border: 1px solid var(--cinema-line); border-radius: 0.4rem; background: rgb(var(--fx-surface-page)); color: inherit; font: inherit; font-size: 0.72rem; }
+.cinema-export-fields input[type="range"] { width: 10rem; accent-color: rgb(var(--fx-brand-primary)); }
+.cinema-export-fields .cinema-check { display: flex; align-items: center; gap: 0.35rem; color: var(--cinema-muted); font-size: 0.72rem; }
+.cinema-export-progress { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; color: var(--cinema-muted); font-size: 0.72rem; }
+.cinema-export-progress progress { width: min(16rem, 40%); accent-color: rgb(var(--fx-brand-primary)); }
+.cinema-scenes-panel { margin-top: 0.8rem; }
 
 @media (max-width: 850px) {
   .cinema-template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
