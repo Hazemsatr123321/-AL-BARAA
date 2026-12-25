@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./cinema/cinema.css";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { getMessages, toolMsg } from "@/lib/messages";
 import { jsonLd, orgNode, seo, websiteNode } from "@/lib/seo";
@@ -46,6 +47,22 @@ export default async function Home({ params }: P) {
           <div className="mt-5 w-full">
             <HeroSearch placeholder={m.ui.cmdPlaceholder.replace("{count}", count)} voiceLabel={m.ui.voiceSearch} />
           </div>
+        </div>
+      </section>
+
+      <section className="cinema-home-card" aria-labelledby="cinema-home-title" dir="rtl">
+        <div className="cinema-home-orbit cinema-home-orbit-one" aria-hidden="true" />
+        <div className="cinema-home-orbit cinema-home-orbit-two" aria-hidden="true" />
+        <div className="cinema-home-copy">
+          <span>استوديو البراء السينمائي</span>
+          <h2 id="cinema-home-title">اصنع إعلانك باحتراف عالمي</h2>
+          <p>حوّل أفكارك ومنتجاتك وموقعك الإلكتروني إلى إعلانات سينمائية احترافية، بإبداعك وأدوات إنتاج متقدمة.</p>
+          <Link href={`/${locale}/cinema/`} prefetch={false} className="cinema-home-cta">ابدأ صناعة إعلانك <span aria-hidden="true">←</span></Link>
+        </div>
+        <div className="cinema-home-reel" aria-hidden="true">
+          <div className="cinema-home-frame cinema-frame-amber"><span>01 / PRODUCT</span><b>حكاية تبدأ من الأثر</b><i /></div>
+          <div className="cinema-home-frame cinema-frame-rose"><span>02 / BRAND</span><b>صُنعت لتُرى</b><i /></div>
+          <div className="cinema-home-frame cinema-frame-blue"><span>03 / STORY</span><b>اصنع لحظتك</b><i /></div>
         </div>
       </section>
 
