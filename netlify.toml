@@ -3,7 +3,7 @@
 #   A) GitHub Actions builds the site and uploads "out" to Netlify (recommended: 16 GB build machine).
 #   B) Netlify builds it itself with this file (works only if Netlify's build machine has enough memory/time for ~4,000 pages).
 [build]
-  command = "pnpm install --no-frozen-lockfile && node scripts/prune-locales.mjs && pnpm build"
+  command = "pnpm install --no-frozen-lockfile && node scripts/prune-locales.mjs && pnpm lint && pnpm build"
   publish = "out"
 
 [build.environment]
@@ -11,8 +11,7 @@
   NETLIFY_USE_PNPM = "true"
   NEXT_TELEMETRY_DISABLED = "1"
   NODE_OPTIONS = "--max-old-space-size=6144"
-  NIFKIT_BUILD_CPUS = "2"
-  ALBARAA_SKIP_TYPECHECK = "1"   # CI runs tsc separately; Netlify's machine cannot hold Next's second whole-project type check
+  NIFKIT_BUILD_CPUS = "1"
 
 [[headers]]
   for = "/ads.txt"

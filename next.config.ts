@@ -4,8 +4,6 @@ const config: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  // CI runs `tsc --noEmit` as its own step; set ALBARAA_SKIP_TYPECHECK=1 to skip Next's second, memory-hungry whole-project type check.
-  ...(process.env.ALBARAA_SKIP_TYPECHECK ? { typescript: { ignoreBuildErrors: true }, eslint: { ignoreDuringBuilds: true } } : {}),
   reactStrictMode: true,
   // globalNotFound: src/app/global-not-found.tsx -> out/404.html (no top-level root layout).
   // NIFKIT_BUILD_CPUS sets how many workers generate the ~38k static pages (memory bound: about 2-3 GB each).

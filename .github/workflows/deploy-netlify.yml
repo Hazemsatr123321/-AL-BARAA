@@ -64,9 +64,9 @@ jobs:
           NIFKIT_BUILD_CPUS: ${{ inputs.cpus || '3' }}
           NODE_OPTIONS: --max-old-space-size=8192
           NEXT_TELEMETRY_DISABLED: "1"
-          ALBARAA_SKIP_TYPECHECK: "1"
         run: |
           pnpm build > build.log 2>&1 || { tail -80 build.log; exit 1; }
+          tail -80 build.log
           echo "Pages: $(find out -name index.html | wc -l)"
           test -f out/index.html || { echo "Static export is missing out/index.html"; exit 1; }
           test -f out/404.html || { echo "Static export is missing out/404.html"; exit 1; }
