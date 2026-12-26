@@ -120,6 +120,7 @@ jobs:
           SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           npx --yes netlify-cli@latest deploy \
+            --no-build \
             --dir=out \
             --prod \
             --site="$NETLIFY_SITE_ID" \
