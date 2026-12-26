@@ -1,0 +1,133 @@
+name: Deploy existing Netlify artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Successful GitHub Actions run containing albaraa-netlify-build"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: netlify-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate source build run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]] || {
+            echo "::error::Build run ID must be numeric."
+            exit 1
+          }
+          run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BUILD_RUN_ID}")"
+          test "$(jq -r '.head_branch' <<<"$run_json")" = "main" || {
+            echo "::error::The source build must be from main."
+            exit 1
+          }
+          test "$(jq -r '.conclusion' <<<"$run_json")" = "success" || {
+            echo "::error::The source workflow run did not succeed."
+            exit 1
+          }
+          test "$(jq -r '.path' <<<"$run_json")" = ".github/workflows/deploy-netlify.yml" || {
+            echo "::error::The source run is not the Netlify artifact build workflow."
+            exit 1
+          }
+          artifacts="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BUILD_RUN_ID}/artifacts")"
+          test "$(jq '[.artifacts[] | select(.name == "albaraa-netlify-build" and .expired == false)] | length' <<<"$artifacts")" -eq 1 || {
+            echo "::error::The source run does not have one available albaraa-netlify-build artifact."
+            exit 1
+          }
+          echo "commit=$(jq -r '.head_sha' <<<"$run_json")" >> "$GITHUB_OUTPUT"
+
+      - name: Validate Netlify credentials
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          test -n "$NETLIFY_AUTH_TOKEN" || {
+            echo "::error::Configure the NETLIFY_AUTH_TOKEN repository secret."
+            exit 1
+          }
+          test -n "$NETLIFY_SITE_ID" || {
+            echo "::error::Configure the NETLIFY_SITE_ID repository secret."
+            exit 1
+          }
+
+      - name: Verify target Netlify site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          set -euo pipefail
+          site="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID")"
+          if ! jq -e '(.url == "https://albaraa2004.netlify.app" or .ssl_url == "https://albaraa2004.netlify.app")' <<<"$site" >/dev/null; then
+            echo "::error::NETLIFY_SITE_ID does not identify https://albaraa2004.netlify.app."
+            exit 1
+          fi
+          echo "Confirmed target site: $(jq -r '.ssl_url // .url' <<<"$site")"
+
+      - name: Download existing static export
+        uses: actions/download-artifact@v4
+        with:
+          name: albaraa-netlify-build
+          path: out
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.build_run_id }}
+
+      - name: Verify static export contents
+        run: |
+          set -euo pipefail
+          for file in index.html 404.html ads.txt offline.json; do
+            test -s "out/$file" || {
+              echo "::error::Artifact is missing required static export file: $file"
+              exit 1
+            }
+          done
+          printf 'Verified export from commit %s; page count: ' '${{ steps.source.outputs.commit }}'
+          find out -name index.html -type f | wc -l
+
+      - name: Deploy artifact to Netlify production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          npx --yes netlify-cli@latest deploy \
+            --dir=out \
+            --prod \
+            --site="$NETLIFY_SITE_ID" \
+            --message="GitHub artifact run $BUILD_RUN_ID ($SOURCE_COMMIT)"
+
+      - name: Verify production homepage matches artifact
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 \
+            -H 'Cache-Control: no-cache' \
+            https://albaraa2004.netlify.app/ \
+            -o /tmp/netlify-production-index.html
+          if ! cmp -s out/index.html /tmp/netlify-production-index.html; then
+            echo "::error::Production homepage does not match the deployed artifact."
+            echo "Artifact: $(sha256sum out/index.html)"
+            echo "Live:     $(sha256sum /tmp/netlify-production-index.html)"
+            exit 1
+          fi
+          echo "Production homepage matches the artifact."
