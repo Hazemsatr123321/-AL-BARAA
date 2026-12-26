@@ -10,7 +10,8 @@
   NODE_VERSION = "22"
   NETLIFY_USE_PNPM = "true"
   NEXT_TELEMETRY_DISABLED = "1"
-  NODE_OPTIONS = "--max-old-space-size=6144"
+  NODE_OPTIONS = "--max-old-space-size=5120"   # per process; leaves room for native memory (SWC), or the OS kills the build (exit 137)
+  ALBARAA_LOW_MEMORY = "1"   # lower peak memory during "next build", see next.config.ts
   NIFKIT_BUILD_CPUS = "1"
 
 [[headers]]
