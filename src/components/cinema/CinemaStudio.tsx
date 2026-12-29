@@ -599,14 +599,17 @@ export default function CinemaStudio({ locale }: { locale: string }) {
   }
 
   async function handleWebsiteCheck(): Promise<void> {
+    if (!websiteUrl.trim()) throw new Error("أدخل رابطاً كاملاً مثل https://example.com");
     const url = parsePublicWebsiteUrl(websiteUrl);
-    setCheckedWebsite(url.toString());
-    setWebsiteAnalysis(null);
-    window.open(url.toString(), "_blank", "noopener,noreferrer");
     setWebsiteLoading(true);
-    setMessage("يجري تحليل HTML العام محلياً في هذا المتصفح.");
+    setWebsiteAnalysis(null);
+    setCheckedWebsite(url.toString());
+    setMessage("1 من 3 · يتحقق من الرابط وأمنه.");
     try {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 30));
+      setMessage("2 من 3 · يجلب الصفحة العامة ويحمي المشروع من إعادة التحميل.");
       const html = await fetchPublicWebsiteHtml(url.href);
+      setMessage("3 من 3 · يستخرج الهوية والصور والمنتجات والخدمات.");
       const analysis = extractCinemaWebsiteContent(html, url.href);
       setWebsiteAnalysis(analysis);
       setWebsiteImagesSelected(analysis.images.slice(0, 5).map((item) => item.url));
@@ -974,8 +977,11 @@ export default function CinemaStudio({ locale }: { locale: string }) {
             </div>
             <div className="cinema-url-controls">
               <label htmlFor="cinema-website-url">رابط موقعك الإلكتروني</label>
-              <input id="cinema-website-url" type="url" placeholder="https://example.com" value={websiteUrl} onChange={(event) => setWebsiteUrl(event.target.value)} />
-              <button disabled={websiteLoading} onClick={() => handleWebsiteCheck().catch(reportError)}>{websiteLoading ? "يجري التحليل…" : "حلل الموقع وابدأ التصميم"}</button>
+              <input id="cinema-website-url" type="url" inputMode="url" autoComplete="url" placeholder="https://example.com" value={websiteUrl} onChange={(event) => setWebsiteUrl(event.target.value)} />
+              <button type="button" disabled={websiteLoading} onClick={(event) => {
+                event.preventDefault();
+                handleWebsiteCheck().catch(reportError);
+              }}>{websiteLoading ? "يجري التحليل…" : "حلل الموقع وابدأ التصميم"}</button>
               {checkedWebsite && <span className="cinema-muted">{checkedWebsite}</span>}
             </div>
           </section>

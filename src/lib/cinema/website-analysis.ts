@@ -30,6 +30,35 @@ export type CinemaWebsiteAnalysis = {
 
 export async function fetchPublicWebsiteHtml(input: string): Promise<string> {
   const url = parsePublicWebsiteUrl(input);
+  try {
+    const serverController = new AbortController();
+    const serverTimeout = window.setTimeout(() => serverController.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(`/.netlify/functions/analyze-site?url=${encodeURIComponent(url.href)}`, {
+        method: "GET",
+        credentials: "omit",
+        cache: "no-store",
+        signal: serverController.signal,
+      });
+      const serverContentType = response.headers.get("content-type") ?? "";
+      if (response.ok && /^application\/json(?:;|$)/i.test(serverContentType)) {
+        const payload = await response.json() as { html?: unknown };
+        if (typeof payload.html === "string") {
+          if (new TextEncoder().encode(payload.html).byteLength > MAX_PAGE_BYTES) {
+            throw new Error("صفحة الموقع أكبر من الحد الآمن للتحليل.");
+          }
+          return payload.html;
+        }
+      }
+    } finally {
+      window.clearTimeout(serverTimeout);
+    }
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("انتهت مهلة الخادم الآمن لتحليل الموقع. استخدم لقطة الصفحة أو ارفع الصور التي تملك حق استخدامها.");
+    }
+  }
+
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {

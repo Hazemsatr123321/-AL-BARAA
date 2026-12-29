@@ -128,10 +128,25 @@ describe("website-to-video URL guard", () => {
       redirect: "error",
     }));
 
-    fetchMock.mockResolvedValueOnce(new Response("", {
-      headers: { "content-type": "text/html", "content-length": String(2 * 1024 * 1024 + 1) },
-    }));
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "الخادم رفض الرابط" }), {
+        headers: { "content-type": "application/json" },
+        status: 502,
+      }))
+      .mockResolvedValueOnce(new Response("", {
+        headers: { "content-type": "text/html", "content-length": String(2 * 1024 * 1024 + 1) },
+      }));
     await expect(fetchPublicWebsiteHtml("https://example.com")).rejects.toThrow("أكبر من الحد الآمن");
+  });
+
+  it("uses the safe same-origin Netlify analyzer first and keeps the browser fallback", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ html: "<title>Server Analyzed</title>" }), {
+        headers: { "content-type": "application/json" },
+      }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(fetchPublicWebsiteHtml("https://example.com")).resolves.toBe("<title>Server Analyzed</title>");
+    expect(fetchMock.mock.calls[0][0]).toBe("/.netlify/functions/analyze-site?url=https%3A%2F%2Fexample.com%2F");
   });
 });
 

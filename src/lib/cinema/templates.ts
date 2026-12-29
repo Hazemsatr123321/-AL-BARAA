@@ -81,4 +81,84 @@ export const CINEMA_TEMPLATES: CinemaTemplate[] = [
       { duration: 3, headline: "قريباً", caption: "اكتب دعوتك هنا", background: "#111318", accent: "#f5c46a", effect: "none" },
     ],
   },
+  {
+    version: 1, id: "luxury-launch", name: "عرض فاخر | إطلاق محدود", category: "المنتجات الفاخرة والعطور",
+    description: "افتتاح درامي، عرض تفصيلي، ورسالة حصرية أصلية قابلة للتخصيص.",
+    ratio: "9:16",
+    scenes: [
+      { duration: 3, headline: "اختيار استثنائي", caption: "إصدار مميز", background: "#090909", accent: "#c9a76a", effect: "zoom-in", transition: "crossfade", transitionDuration: 0.8 },
+      { duration: 4, headline: "صُنع ليبقى", caption: "تفاصيل تلامس الحواس", background: "#19130d", accent: "#e0c28a", effect: "pan-left", transition: "wipe-left", transitionDuration: 0.7 },
+      { duration: 3, headline: "احجز حقك حصرياً", caption: "كمية محدودة", background: "#090909", accent: "#c9a76a", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "auto-motion", name: "سيارة | حركة متقدمة", category: "السيارات والتجارب",
+    description: "تكوين واسع للحركة والتصميم والأداء مع استبدال كامل للمواد.",
+    ratio: "16:9",
+    scenes: [
+      { duration: 2.5, headline: "تحرك بثقة", caption: "تصميم جديد", background: "#080d12", accent: "#79b9d1", effect: "pan-left", transition: "wipe-left", transitionDuration: 0.5 },
+      { duration: 4, headline: "قوة بلا ضجيج", caption: "أداء • تحكم • راحة", background: "#111921", accent: "#c0dbe6", effect: "zoom-in", transition: "crossfade", transitionDuration: 0.6 },
+      { duration: 3.5, headline: "ابدأ رحلتك", caption: "احجز تجربة قيادة", background: "#080d12", accent: "#79b9d1", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "phone-launch", name: "هاتف | إطلاق ذكي", category: "الهواتف والتقنية",
+    description: "مشاهد متدرجة لعرض الشاشة والكاميرا والبطارية والاتصال.",
+    ratio: "9:16",
+    scenes: [
+      { duration: 2.5, headline: "مستقبل في يدك", caption: "تصميم حديث", background: "#08131e", accent: "#62bde0", effect: "zoom-in", transition: "crossfade", transitionDuration: 0.5 },
+      { duration: 3.5, headline: "كاميرا تلتقط التفاصيل", caption: "صور أوضح في كل لحظة", background: "#102737", accent: "#91d4ef", effect: "pan-right", transition: "wipe-right", transitionDuration: 0.5 },
+      { duration: 3, headline: "اكتشف الجهاز", caption: "قارن واعرف المزيد", background: "#08131e", accent: "#62bde0", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "app-flow", name: "تطبيق | رحلة سريعة", category: "التطبيقات والمواقع",
+    description: "عرض مبسط لخطوات الاستخدام وفائدة التطبيق ودعوة مباشرة.",
+    ratio: "1:1",
+    scenes: [
+      { duration: 3, headline: "كل ما تحتاجه في مكان واحد", caption: "تجربة أسهل", background: "#131522", accent: "#9cc4ff", effect: "zoom-in", transition: "crossfade", transitionDuration: 0.5 },
+      { duration: 3.5, headline: "خطوات واضحة", caption: "افتح • اختر • أنجز", background: "#20243a", accent: "#c2d7ff", effect: "pan-left", transition: "wipe-left", transitionDuration: 0.5 },
+      { duration: 3, headline: "ابدأ مجاناً", caption: "حمّل التطبيق أو افتح الموقع", background: "#131522", accent: "#9cc4ff", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "real-estate-tour", name: "عقار | جولة استثمارية", category: "العقارات والمشاريع",
+    description: "قوالب واسعة لعرض الموقع والمزايا وأرقام التواصل والمواعيد.",
+    ratio: "16:9",
+    scenes: [
+      { duration: 3, headline: "استثمار له مكان", caption: "مشروع قيد التحقق", background: "#10201c", accent: "#a8cbb7", effect: "pan-right", transition: "crossfade", transitionDuration: 0.7 },
+      { duration: 4, headline: "مساحات مصممة للحياة", caption: "الموقع • الجودة • الخصائص", background: "#1c352f", accent: "#d2e5d9", effect: "zoom-in", transition: "wipe-right", transitionDuration: 0.6 },
+      { duration: 3, headline: "احجز عرضك", caption: "اتصل لتأكيد التفاصيل المتاحة", background: "#10201c", accent: "#a8cbb7", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "restaurant-kitchen", name: "مطعم | من المطبخ", category: "المطاعم والأغذية",
+    description: "إيقاع دافئ لعرض المكونات والطبق والخدمة والزيارة.",
+    ratio: "4:5",
+    scenes: [
+      { duration: 2.5, headline: "طازج منذ البداية", caption: "مكونات مختارة", background: "#28150d", accent: "#edaf70", effect: "zoom-in", transition: "crossfade", transitionDuration: 0.5 },
+      { duration: 4, headline: "نفسك سيعرف الطعم", caption: "اطلب طعامك المفضل", background: "#4a2818", accent: "#f2c78f", effect: "pan-left", transition: "wipe-left", transitionDuration: 0.6 },
+      { duration: 3, headline: "ننتظرك اليوم", caption: "الموقع وساعات العمل", background: "#28150d", accent: "#edaf70", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "opening-social", name: "افتتاح | كشف الحضور", category: "الافتتاحات والعروض",
+    description: "صورة افتتاح سريعة مع عداد زمني نصي ودعوة للحضور.",
+    ratio: "9:16",
+    scenes: [
+      { duration: 2.5, headline: "شيء جديد قادم", caption: "راقب الإعلان", background: "#1b1217", accent: "#ef9e86", effect: "zoom-in", transition: "cut" },
+      { duration: 4, headline: "التاريخ والمكان هنا", caption: "أضف التفاصيل الفعلية للمشروع", background: "#3a2027", accent: "#ffd1b8", effect: "pan-right", transition: "crossfade", transitionDuration: 0.6 },
+      { duration: 3, headline: "نرحب بكم", caption: "احجز حضورك", background: "#1b1217", accent: "#ef9e86", effect: "none" },
+    ],
+  },
+  {
+    version: 1, id: "corporate-documentary", name: "شركة | حكاية موثوقة", category: "الشركات والمؤسسات",
+    description: "أسلوب وثائقي للشركات والخدمات مع استبدال الأرقام والمواد.",
+    ratio: "16:9",
+    scenes: [
+      { duration: 3.5, headline: "من خبرة إلى أثر", caption: "تعرفوا علينا", background: "#111820", accent: "#88b4cf", effect: "pan-left", transition: "crossfade", transitionDuration: 0.8 },
+      { duration: 4.5, headline: "نخدم أهدافكم", caption: "حلول قابلة للتخصيص", background: "#1d2a34", accent: "#bdd6e5", effect: "zoom-in", transition: "wipe-left", transitionDuration: 0.7 },
+      { duration: 3, headline: "لنبدأ مشروعكم", caption: "تواصلوا معنا", background: "#111820", accent: "#88b4cf", effect: "none" },
+    ],
+  },
 ];
